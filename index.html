@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>IGOS v3.0</title>
+<style>
+  :root{--bg:#c0c0c0;--win-bg:#c0c0c0;--txt:#000;--field:#fff;--bar1:#000080;--bar2:#1084d0;--b-light:#fff;--b-dark:#808080}
+  body.dark{--bg:#2b2b2b;--win-bg:#252526;--txt:#eee;--field:#1e1e1e;--bar1:#111;--bar2:#333;--b-light:#555;--b-dark:#111}
+  body.omega{--bg:#3a0000;--win-bg:#260000;--txt:#ff9999;--field:#1a0000;--bar1:#600;--bar2:#a00;--b-light:#900;--b-dark:#100}
+  *{box-sizing:border-box;user-select:none;font:13px Tahoma,sans-serif}
+  body{margin:0;background:#008080;color:var(--txt);overflow:hidden;height:100vh;display:flex;flex-direction:column;transition:background .3s}
+  #desk{flex:1;position:relative;overflow:hidden}
+  #grid-hl{position:absolute;width:76px;height:76px;background:#fff4;border:1px dashed #fffc;border-radius:4px;pointer-events:none;display:none;z-index:5;transition:left .06s,top .06s}
+  .icon{position:absolute;width:76px;height:76px;text-align:center;color:#fff;cursor:pointer;text-shadow:1px 1px 2px #000;padding:4px;border:1px solid transparent;transition:left .1s,top .1s;z-index:10}
+  .icon:hover{background:#00008059;border:1px dotted #fff}.icon div{font-size:30px;pointer-events:none}.icon span{pointer-events:none;word-break:break-word;display:block;margin-top:2px;font-size:12px}
+  .win{position:absolute;background:var(--win-bg);color:var(--txt);border:2px solid;border-color:var(--b-light) var(--b-dark) var(--b-dark) var(--b-light);box-shadow:2px 2px 6px #0007;display:flex;flex-direction:column;min-width:290px;min-height:210px;resize:both;overflow:hidden;container-type:size}
+  .win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;resize:none}
+  .bar{background:linear-gradient(90deg,var(--bar1),var(--bar2));color:#fff;padding:3px 6px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;cursor:move;flex-shrink:0}
+  .bar button,button.os-btn{background:var(--bg);color:var(--txt);border:2px solid;border-color:var(--b-light) var(--b-dark) var(--b-dark) var(--b-light);cursor:pointer;font-weight:bold}
+  .bar button{width:18px;height:18px;padding:0;margin-left:2px}
+  .body{padding:6px;flex:1;display:flex;flex-direction:column;overflow:auto;position:relative}
+  #taskbar{height:30px;background:var(--bg);border-top:2px solid var(--b-light);display:flex;align-items:center;padding:2px 5px;z-index:9999}
+  #start{font-weight:bold;padding:2px 8px;border:2px solid;border-color:var(--b-light) var(--b-dark) var(--b-dark) var(--b-light);background:var(--bg);color:var(--txt);cursor:pointer}
+  #tasks{flex:1;display:flex;gap:4px;margin-left:8px;overflow:hidden}.t-item{background:var(--bg);color:var(--txt);border:2px solid;border-color:var(--b-light) var(--b-dark) var(--b-dark) var(--b-light);padding:2px 8px;cursor:pointer;white-space:nowrap}
+  #menu,#ctx{position:absolute;width:205px;background:var(--bg);color:var(--txt);border:2px solid;border-color:var(--b-light) var(--b-dark) var(--b-dark) var(--b-light);display:none;flex-direction:column;z-index:10000;box-shadow:2px 2px 5px #0006}
+  #menu{bottom:30px;left:2px}#menu div,#ctx div{padding:6px 10px;cursor:pointer}#menu div:hover,#ctx div:hover{background:var(--bar1);color:#fff}
+  textarea,input[type="text"],input[type="password"],select,input:not([type]){background:var(--field);color:var(--txt);border:1px inset var(--b-dark)}
+  textarea{width:100%;flex:1;resize:none;font-family:monospace;user-select:text;padding:4px}
+  .term{background:#000;color:#0f0;font-family:monospace;padding:6px;flex:1;overflow-y:auto;user-select:text}.term input{background:none!important;border:none!important;color:#0f0!important;font-family:monospace;outline:none;width:75%}
+  canvas.paint{background:#fff;border:1px inset #808080;cursor:crosshair;width:100%;flex:1}
+  .calc-wrap{display:flex;flex-direction:column;flex:1;width:100%;max-width:480px;margin:0 auto;gap:6px}.calc-inp{text-align:right;font:bold clamp(16px,6cqh,36px) monospace;padding:6px 10px;height:clamp(32px,16cqh,64px)}
+  .calc-g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:1}.calc-g button{background:var(--bg);color:var(--txt);border:2px solid;border-color:var(--b-light) var(--b-dark) var(--b-dark) var(--b-light);font:bold clamp(14px,5cqh,28px) Tahoma,sans-serif;cursor:pointer}
+  .game-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;width:100%;height:100%;gap:4px}
+  .grid{display:grid;grid-template-columns:repeat(8,1fr);gap:1px;background:#808080;border:2px inset #fff;width:min(85cqw,78cqh);height:min(85cqw,78cqh)}
+  .cell{background:#c0c0c0;color:#000;border:2px outset #fff;display:flex;align-items:center;justify-content:center;font:bold clamp(12px,4.5cqh,28px) Tahoma,sans-serif;cursor:pointer}.open{border:none;background:#dcdcdc}
+  canvas.game-c{background:#111;border:2px inset #808080;width:min(82cqw,72cqh);height:min(82cqw,72cqh)}
+  .over-ov{position:absolute;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:10}.over-box{background:var(--win-bg);border:2px outset #fff;padding:14px 20px;text-align:center}
+  .exp{background:var(--field);border:1px inset var(--b-dark);flex:1;padding:6px;display:flex;flex-wrap:wrap;gap:12px;align-content:flex-start}
+  .f-item{width:68px;text-align:center;cursor:pointer;padding:4px;word-break:break-word}.f-item:hover{background:var(--bar1);color:#fff}
+  .store-card{background:var(--field);border:2px inset var(--b-dark);padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .tabs{display:flex;gap:3px;border-bottom:1px solid var(--b-dark);margin-bottom:6px;flex-wrap:wrap}.tab-b{padding:4px 8px;background:var(--bg);color:var(--txt);border:1px solid var(--b-dark);border-bottom:none;cursor:pointer;font-size:12px}.tab-b.act{font-weight:bold;background:var(--field)}
+  .wp-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.wp-btn{padding:8px;border:2px outset #fff;cursor:pointer;font-weight:bold;text-shadow:1px 1px #000;color:#fff}
+  .net-bar{display:flex;gap:4px;margin-bottom:5px}.net-bar input{flex:1;padding:3px 6px;font-family:monospace;user-select:text}
+  .net-page{background:var(--field);border:2px inset var(--b-dark);flex:1;padding:10px;overflow-y:auto;user-select:text}.net-link{color:#3b82f6;text-decoration:underline;cursor:pointer;font-weight:bold}
+  .bunker-box{background:#0d1117;color:#0f0;font-family:monospace;padding:12px;border:2px solid #0f0;height:100%}
+  .tm-sec{font-weight:bold;background:var(--bg);padding:3px 6px;margin:4px 0;border:1px solid var(--b-dark)}.tm-row{display:flex;justify-content:space-between;align-items:center;padding:3px 6px;border-bottom:1px solid #8883;font-size:12px}
+  #toasts{position:fixed;left:10px;bottom:38px;display:flex;flex-direction:column-reverse;gap:8px;z-index:25000;pointer-events:none}
+  .toast{width:270px;background:rgba(30,30,35,.94);color:#fff;border:1px solid #555;border-left:4px solid #3b82f6;border-radius:6px;padding:10px 12px;box-shadow:0 4px 14px #0008;animation:slideIn .3s ease;pointer-events:auto}.toast.warn{border-left-color:#ef4444}.toast.ok{border-left-color:#22c55e}
+  @keyframes slideIn{from{transform:translateX(-115%);opacity:0}to{transform:translateX(0);opacity:1}}
+  .fs-ov{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;justify-content:center;align-items:center}
+  .oobe-card{background:#1e293b;color:#fff;border:1px solid #475569;border-radius:10px;padding:22px;width:100%;max-width:380px;box-shadow:0 10px 30px #0009}
+  .oobe-card input,.oobe-card select{width:100%;padding:7px;margin:4px 0 10px;border-radius:4px;background:#0f172a;color:#fff;border:1px solid #475569}
+  .pbar{width:100%;height:16px;background:#0f172a;border:1px solid #475569;border-radius:8px;overflow:hidden;margin:10px 0}.pfill{height:100%;width:0%;background:#38bdf8;transition:width .3s}
+  .av-big{width:76px;height:76px;border-radius:50%;background:#334155;border:3px solid #60a5fa;display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 10px}
+  #pbtn{position:fixed;right:28px;bottom:28px;width:54px;height:54px;border-radius:50%;background:#111;border:2px solid #0f0;color:#0f0;font-size:26px;cursor:pointer;display:none;align-items:center;justify-content:center}
+</style>
+</head>
+<body onclick="ctx.style.display='none'">
+<div id="desk" oncontextmenu="openCtx(event)"></div><div id="ctx"></div><div id="toasts"></div><div id="menu"></div>
+<div id="taskbar"><button id="start" onclick="sfx(600,.04);tog()">🪟 Start</button><div id="tasks"></div><div id="clk"></div></div>
+<div id="overlays"></div>
+<script>
+const OS_VER='IGOS v3.0',SAVE_KEY='igos_v3_save',GRID=85,startTime=Date.now();
+let z=10,n=0,ac,bsodTimer,folderCnt=0,bunkerUnlocked=false,soundOn=true,curTheme='light',omegaActive=false,curWp='#008080',defenderOn=true,curMusic=null;
+let user={setupDone:false,lang:'ru',layout:'IG-Qwerty',name:'IlGames',pass:'',avatar:'😎'};
+const installed={mine:false,snake:false,pacman:false},viruses=[];
+const banWords=['бля','сука','хуй','пизд','еба','ебл','мудак','дебил','даун','лох','чмо','pidor','fuck','shit','bitch'];
+let fs={'readme.txt':'Добро пожаловать в IGOS v3.0!\nЗащита IG Defender активна.','secret.txt':'Пароль от бункера (bunker.il): 4815162342','system.ini':'[boot]\nshell=igos.exe\nver=3.0'};
+let folders={},trash=[],forumPosts=['<b>Admin_IlGames:</b> Добро пожаловать на форум IlNet!','<b>xX_Hacker_Xx:</b> Ребята, нашёл рабочий чит на 1000 очков в Змейке: free-igcoins.il'];
+const blissWp='radial-gradient(ellipse at 25% 22%,#fff9 0%,#fff0 28%),radial-gradient(ellipse at 72% 18%,#fff8 0%,#fff0 24%),radial-gradient(ellipse 140% 55% at 50% 108%,#3c8d2f 0%,#63b848 52%,transparent 53%),linear-gradient(180deg,#3a8ee6 0%,#8ec5fc 60%)';
+const bgProcs=[{id:'bg1',name:'IlNet_Setup.exe',desc:'Служба сети IlNet',on:true},{id:'bg2',name:'IGDefender_Svc.exe',desc:'Монитор безопасности',on:true},{id:'bg3',name:'AudioSynth.dll',desc:'Звуковой движок',on:true},{id:'bg4',name:'StateSync.exe',desc:'Сохранение в localStorage',on:true}];
+const sysProcs=[{id:'sys1',name:'IGOS_Kernel.sys',desc:'Основное ядро IGOS',crit:true},{id:'sys2',name:'systemRebootHelper.exe',desc:'Модуль питания и перезагрузки',crit:false},{id:'sys3',name:'GridManager.exe',desc:'Сетка рабочего стола',crit:false},{id:'sys4',name:'BSoD_Watchdog.sys',desc:'Монитор критических сбоев',crit:true}];
+
+const L={
+  ru:{bin:'Корзина',net:'IlNet',store:'IlStore',exp:'Проводник',note:'Блокнот',calc:'Калькулятор',term:'Терминал',paint:'Paint',set:'Параметры',tm:'Диспетчер',def:'IG Defender',mus:'IG Music',lock:'Заблокировать',reb:'Перезагрузка',off:'Выключение',play:'▶ Играть',again:'🔄 Снова',over:'Конец игры!',score:'Счёт',best:'Рекорд',save:'💾 Сохранить',clr:'Очистить',ok:'ОК',cancel:'Отмена',yes:'Да',no:'Нет',del:'🗑️ В корзину',open:'▶️ Открыть',newFld:'📁 Создать папку',newDoc:'📝 Создать документ',wp:'🖼️ Обои',pers:'🎨 Персонализация',emptyBin:'🗑️ Очистить корзину',openBin:'📂 Открыть корзину'},
+  en:{bin:'Recycle Bin',net:'IlNet',store:'IlStore',exp:'Explorer',note:'Notepad',calc:'Calculator',term:'Terminal',paint:'Paint',set:'Settings',tm:'Task Manager',def:'IG Defender',mus:'IG Music',lock:'Lock',reb:'Restart',off:'Shut down',play:'▶ Play',again:'🔄 Retry',over:'Game Over!',score:'Score',best:'Best',save:'💾 Save',clr:'Clear',ok:'OK',cancel:'Cancel',yes:'Yes',no:'No',del:'🗑️ Delete',open:'▶️ Open',newFld:'📁 New Folder',newDoc:'📝 New Document',wp:'🖼️ Wallpaper',pers:'🎨 Personalize',emptyBin:'🗑️ Empty Bin',openBin:'📂 Open Bin'}
+};
+const tr=k=>L[user.lang]?.[k]||L.ru[k]||k;
+
+let deskItems=[
+  {id:'ic-bin',icon:'🗑️',tk:'bin',act:"app('bin')",gx:0,gy:0,fixed:true},
+  {id:'ic-net',icon:'🌐',tk:'net',act:"app('net')",gx:0,gy:1},
+  {id:'ic-store',icon:'🛍️',tk:'store',act:"app('store')",gx:0,gy:2},
+  {id:'ic-exp',icon:'📁',tk:'exp',act:"app('exp')",gx:0,gy:3},
+  {id:'ic-note',icon:'📝',tk:'note',act:"app('note')",gx:0,gy:4},
+  {id:'ic-calc',icon:'🧮',tk:'calc',act:"app('calc')",gx:1,gy:0},
+  {id:'ic-term',icon:'💻',tk:'term',act:"app('term')",gx:1,gy:1},
+  {id:'ic-paint',icon:'🎨',tk:'paint',act:"app('paint')",gx:1,gy:2},
+  {id:'ic-set',icon:'⚙️',tk:'set',act:"app('set')",gx:1,gy:3},
+  {id:'ic-tm',icon:'📊',tk:'tm',act:"app('tm')",gx:1,gy:4},
+  {id:'ic-def',icon:'🛡️',tk:'def',act:"app('def')",gx:2,gy:0},
+  {id:'ic-mus',icon:'🎵',tk:'mus',act:"app('mus')",gx:2,gy:1}
+];
+
+function saveOS(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({user,fs,folders,trash,deskItems,installed,forumPosts,bunkerUnlocked,soundOn,curTheme,omegaActive,curWp,folderCnt,defenderOn,viruses}))}catch(e){}}
+function loadOS(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d)return;({user=user,fs=fs,folders=folders,trash=trash,deskItems=deskItems,forumPosts=forumPosts,bunkerUnlocked=bunkerUnlocked,soundOn=soundOn,curTheme=curTheme,omegaActive=omegaActive,curWp=curWp,folderCnt=folderCnt,defenderOn=defenderOn}=d);if(d.installed)Object.assign(installed,d.installed);if(d.viruses)viruses.push(...d.viruses)}catch(e){}}
+loadOS();
+
+function toast(title,msg,type=''){
+  sfx(type==='warn'?220:780,.09,'triangle',type==='warn'?150:1050);
+  const el=document.createElement('div');el.className='toast '+type;
+  el.innerHTML=`<div style="font-weight:bold;margin-bottom:2px">${title}</div><div style="font-size:12px;opacity:.9">${msg}</div>`;
+  toasts.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300)},4200);
+}
+
+let dlgCb=null;
+function osDialog({title='IGOS',msg='',input=false,def='',confirm=false,cb=null}){
+  sfx(620,.05);dlgCb=cb;
+  document.getElementById('dlg-t').innerText=title;
+  document.getElementById('dlg-m').innerHTML=msg;
+  const inp=document.getElementById('dlg-in');
+  inp.style.display=input?'block':'none';inp.value=def;
+  const btns=document.getElementById('dlg-btns');
+  btns.innerHTML=(input||confirm)?`<button class="os-btn" style="padding:4px 12px" onclick="dlgOk()">${tr('ok')}</button><button class="os-btn" style="padding:4px 12px" onclick="closeDlg()">${tr('cancel')}</button>`:`<button class="os-btn" style="padding:4px 14px" onclick="dlgOk()">${tr('ok')}</button>`;
+  document.getElementById('dlg-ov').style.display='flex';
+  if(input)setTimeout(()=>inp.focus(),50);
+}
+function closeDlg(){document.getElementById('dlg-ov').style.display='none';dlgCb=null}
+function dlgOk(){const v=document.getElementById('dlg-in').value,fn=dlgCb;closeDlg();if(fn)fn(v)}
+overlays.innerHTML=`
+<div id="oobe" class="fs-ov" style="background:linear-gradient(135deg,#0f172a,#1e3a8a)">
+  <div class="oobe-card" id="ob-s1">
+    <h2 style="margin:0 0 10px">💿 Установка IGOS v3.0</h2>
+    <label>Язык / Language:</label><select id="ob-lang"><option value="ru">Русский (IGOS RU)</option><option value="en">English (IGOS EN)</option></select>
+    <label>Раскладка / Layout:</label><select id="ob-lay"><option>IG-Qwerty (Standard)</option><option>Cyber-Cyrillic v3</option><option>Classic-98 Layout</option></select>
+    <label>Никнейм / Username:</label><input id="ob-name" value="IlGames" maxlength="16">
+    <label>Пароль / Password:</label><input id="ob-pass" type="password" placeholder="••••••">
+    <button style="width:100%;padding:9px;background:#38bdf8;color:#0f172a;border:none;border-radius:5px;font-weight:bold;cursor:pointer" onclick="runOobe()">⬇️ Установить IGOS v3.0</button>
+  </div>
+  <div class="oobe-card" id="ob-s2" style="display:none;text-align:center">
+    <h3 style="margin:0 0 8px">⚙️ Установка IGOS v3.0...</h3><div id="ob-st" style="font-size:12px;color:#cbd5e1">Подготовка...</div>
+    <div class="pbar"><div class="pfill" id="ob-fl"></div></div><b id="ob-pc">0%</b>
+  </div>
+</div>
+<div id="lock" class="fs-ov" style="background:radial-gradient(circle at 50% 35%,#1e3a8a,#090d16);color:#fff;text-align:center">
+  <div id="lk-tm" style="font-size:44px;font-weight:bold;margin-bottom:4px">12:00</div><div style="opacity:.75;margin-bottom:20px">IGOS v3.0 • Secure Workstation</div>
+  <div class="av-big" id="lk-av">😎</div><div id="lk-nm" style="font-size:20px;font-weight:bold;margin-bottom:12px">IlGames</div>
+  <div style="width:230px"><input id="lk-pw" type="password" placeholder="Password" style="width:100%;padding:8px;border-radius:5px;text-align:center;margin-bottom:8px;background:#1e293b;color:#fff;border:1px solid #475569" onkeydown="if(event.key==='Enter')unlockOS()"><button style="width:100%;padding:8px;background:#3b82f6;color:#fff;border:none;border-radius:5px;font-weight:bold;cursor:pointer" onclick="unlockOS()">🔓 Войти / Sign in</button><div id="lk-er" style="color:#f87171;font-size:12px;margin-top:6px;height:16px"></div></div>
+</div>
+<div id="dlg-ov" class="fs-ov" style="background:#0007;z-index:95000"><div class="win" style="position:relative;width:310px;min-height:130px;resize:none"><div class="bar"><span id="dlg-t">IGOS</span><button onclick="closeDlg()">✕</button></div><div class="body" style="justify-content:space-between;gap:10px"><div id="dlg-m" style="user-select:text;line-height:1.4"></div><input id="dlg-in" style="display:none;padding:4px 6px;width:100%" onkeydown="if(event.key==='Enter')dlgOk()"><div id="dlg-btns" style="display:flex;justify-content:flex-end;gap:6px"></div></div></div></div>
+<div id="bsod" class="fs-ov" style="background:#0078d7;color:#fff;align-items:flex-start;padding:10% 15%"><h1 style="font-size:64px;margin:0 0 15px">:(</h1><p id="bsod-txt">В вашей IGOS замечена критическая ошибка, и её надо перезапустить. Мы собираем сведения об ошибке и вашей IGOS, а затем автоматически перезапустим систему.</p><p style="font-size:18px;margin-top:16px"><span id="bsod-lbl">Выполнено</span>: <b id="bsod-pct">0</b>%</p><p style="font-size:12px;opacity:.85;margin-top:20px">Stop code: CRITICAL_PROCESS_DIED (IGOS_KERNEL_0x30)</p></div>
+<div id="boot" class="fs-ov" style="background:#000;color:#0f0;font-family:monospace;text-align:center"><h2 id="btxt" style="white-space:pre-line"></h2><button id="pbtn" onclick="pwr(1)">⏻</button></div>`;
+
+function runOobe(){
+  user.lang=document.getElementById('ob-lang').value;user.layout=document.getElementById('ob-lay').value;user.name=(document.getElementById('ob-name').value.trim()||'IlGames');user.pass=document.getElementById('ob-pass').value;
+  document.getElementById('ob-s1').style.display='none';document.getElementById('ob-s2').style.display='block';
+  const steps=['Копирование файлов ядра IGOS...','Настройка раскладки '+user.layout+'...','Инициализация IG Defender...','Подключение к IlNet...','Создание профиля '+user.name+'...','Финализация...'];
+  let p=0;sfx(520,.1,'triangle',780);
+  const iv=setInterval(()=>{p+=2;document.getElementById('ob-fl').style.width=p+'%';document.getElementById('ob-pc').innerText=p+'%';document.getElementById('ob-st').innerText=steps[Math.min(5,Math.floor(p/17))];if(p>=100){clearInterval(iv);user.setupDone=true;saveOS();setTimeout(()=>{document.getElementById('oobe').style.display='none';renderMenu();renderDesk();lockOS()},400)}},240);
+}
+function lockOS(){document.getElementById('lk-av').innerText=user.avatar;document.getElementById('lk-nm').innerText=user.name;document.getElementById('lk-pw').value='';document.getElementById('lk-er').innerText='';document.getElementById('lk-pw').style.display=user.pass?'block':'none';document.getElementById('lock').style.display='flex'}
+function unlockOS(){if(user.pass&&document.getElementById('lk-pw').value!==user.pass){err();document.getElementById('lk-er').innerText=user.lang==='ru'?'Неверный пароль!':'Wrong password!';return}document.getElementById('lock').style.display='none';chord();toast('IGOS v3.0',user.lang==='ru'?`Добро пожаловать, ${user.name}!`:`Welcome back, ${user.name}!`,'ok')}
+
+function renderMenu(){
+  const m=[['net','🌐',tr('net')],['store','🛍️',tr('store')],['exp','📁',tr('exp')],['note','📝',tr('note')],['calc','🧮',tr('calc')],['term','💻',tr('term')],['paint','🎨',tr('paint')],['tm','📊',tr('tm')],['def','🛡️',tr('def')],['mus','🎵',tr('mus')]];
+  if(installed.mine)m.push(['mine','💣','Сапёр']);if(installed.snake)m.push(['snake','🐍','Змейка']);if(installed.pacman)m.push(['pacman','🟡','Pac-Man']);
+  menu.innerHTML=m.map(x=>`<div onclick="app('${x[0]}');tog()">${x[1]} ${x[2]}</div>`).join('')+`<hr style="width:90%;margin:2px auto"><div onclick="app('set');tog()">⚙️ ${tr('set')}</div><div onclick="lockOS();tog()">🔒 ${tr('lock')}</div><div onclick="pwr(2);tog()">🔄 ${tr('reb')}</div><div onclick="pwr(0);tog()">🔌 ${tr('off')}</div>`;
+}
+renderMenu();
+const itName=it=>it.tk?tr(it.tk):it.name;
+function renderDesk(){desk.innerHTML=`<div id="grid-hl"></div>`+deskItems.map(it=>`<div class="icon" id="${it.id}" style="left:${12+it.gx*GRID}px;top:${12+it.gy*GRID}px" onmousedown="dragIcon(event,'${it.id}')" ondblclick="${it.act}"><div>${it.id==='ic-bin'?(trash.length?'♻️':'🗑️'):it.icon}</div><span>${itName(it)}</span></div>`).join('')}
+renderDesk();
+
+function dragIcon(e,id){
+  if(e.button!==0)return;
+  const el=document.getElementById(id),it=deskItems.find(x=>x.id===id),hl=document.getElementById('grid-hl'),sx0=e.clientX,sy0=e.clientY,sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;
+  let moved=false,ngx=it.gx,ngy=it.gy;
+  document.onmousemove=ev=>{
+    if(!moved&&Math.hypot(ev.clientX-sx0,ev.clientY-sy0)<5)return;
+    moved=true;el.style.zIndex=500;el.style.transition='none';
+    el.style.left=Math.max(0,Math.min(desk.clientWidth-76,ev.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(desk.clientHeight-76,ev.clientY-sy))+'px';
+    ngx=Math.max(0,Math.min(Math.floor((desk.clientWidth-20)/GRID)-1,Math.round((el.offsetLeft-12)/GRID)));
+    ngy=Math.max(0,Math.min(Math.floor((desk.clientHeight-20)/GRID)-1,Math.round((el.offsetTop-12)/GRID)));
+    const t=deskItems.find(x=>x.id!==id&&x.gx===ngx&&x.gy===ngy);
+    hl.style.display='block';hl.style.left=(12+ngx*GRID)+'px';hl.style.top=(12+ngy*GRID)+'px';
+    hl.style.background=t?((t.id==='ic-bin'||t.id.startsWith('fld-'))&&!it.fixed?'rgba(0,255,100,.35)':'rgba(255,255,255,.15)'):'rgba(255,255,255,.28)';
+  };
+  document.onmouseup=()=>{
+    document.onmousemove=null;document.onmouseup=null;hl.style.display='none';if(!moved)return;
+    el.style.transition='left .1s,top .1s';el.style.zIndex='';
+    const t=deskItems.find(x=>x.id!==id&&x.gx===ngx&&x.gy===ngy);
+    if(t){if(t.id==='ic-bin'&&!it.fixed)return toTrash(id);if(t.id.startsWith('fld-')&&!it.fixed)return moveToFolder(id,t.id);}
+    else if(ngx!==it.gx||ngy!==it.gy){it.gx=ngx;it.gy=ngy;sfx(600,.03);saveOS();}
+    renderDesk();
+  };
+}
+function moveToFolder(itemId,fldId){const i=deskItems.findIndex(x=>x.id===itemId);if(i<0||deskItems[i].fixed)return;folders[fldId].items.push(deskItems.splice(i,1)[0]);sfx(750,.06);renderDesk();refreshFolders();saveOS()}
+function freeSlot(){for(let gx=0;gx<15;gx++)for(let gy=0;gy<8;gy++)if(!deskItems.some(x=>x.gx===gx&&x.gy===gy))return{gx,gy};return{gx:3,gy:0}}
+function openCtx(e){
+  e.preventDefault();sfx(650,.03);const ic=e.target.closest('.icon');
+  if(ic){const it=deskItems.find(x=>x.id===ic.id);ctx.innerHTML=it.id==='ic-bin'?`<div onclick="app('bin')">${tr('openBin')}</div><div onclick="emptyBin()">${tr('emptyBin')}</div>`:`<div onclick="${it.act}">${tr('open')}</div>${it.fixed?'':`<div onclick="toTrash('${it.id}')">${tr('del')}</div>`}`}
+  else{const gx=Math.max(0,Math.round((e.clientX-12)/GRID)),gy=Math.max(0,Math.round((e.clientY-12)/GRID));ctx.innerHTML=`<div onclick="newFolder(${gx},${gy})">${tr('newFld')}</div><div onclick="app('note')">${tr('newDoc')}</div><div onclick="app('set','wp')">${tr('wp')}</div><div onclick="app('set','theme')">${tr('pers')}</div>`}
+  ctx.style.left=Math.min(e.clientX,innerWidth-210)+'px';ctx.style.top=Math.min(e.clientY,innerHeight-140)+'px';ctx.style.display='flex';
+}
+function newFolder(gx,gy){osDialog({title:tr('newFld'),msg:user.lang==='ru'?'Введите имя папки:':'Folder name:',input:true,def:(user.lang==='ru'?'Папка ':'Folder ')+(++folderCnt),cb:nm=>{if(!nm.trim())return;const pos=deskItems.some(x=>x.gx===gx&&x.gy===gy)?freeSlot():{gx,gy},fid='fld-'+Date.now();folders[fid]={name:nm.trim(),items:[]};deskItems.push({id:fid,icon:'📁',name:nm.trim(),act:`app('fld','${fid}')`,gx:pos.gx,gy:pos.gy});sfx(750,.06);renderDesk();saveOS()}})}
+function toTrash(id){const i=deskItems.findIndex(x=>x.id===id);if(i<0||deskItems[i].fixed)return;trash.push(deskItems.splice(i,1)[0]);sfx(350,.08,'triangle',180);renderDesk();refreshBins();saveOS()}
+function restoreItem(i){const it=trash.splice(i,1),p=freeSlot();it.gx=p.gx;it.gy=p.gy;deskItems.push(it);sfx(650,.08,'triangle',900);renderDesk();refreshBins();saveOS()}
+function emptyBin(){if(!trash.length)return;trash.length=0;sfx(220,.15,'sawtooth',110);renderDesk();refreshBins();saveOS()}
+const refreshBins=()=>document.querySelectorAll('.bin-box').forEach(el=>el.innerHTML=renderBinItems());
+const renderBinItems=()=>trash.length?trash.map((it,i)=>`<div class="f-item" onclick="restoreItem(${i})"><div style="font-size:24px">${it.icon}</div>${itName(it)}</div>`).join(''):'Пусто / Empty';
+const refreshFolders=()=>document.querySelectorAll('.fld-box').forEach(el=>{if(folders[el.dataset.fid])el.innerHTML=renderFolderItems(el.dataset.fid)});
+const renderFolderItems=fid=>folders[fid]?.items.length?folders[fid].items.map(it=>`<div class="f-item" ondblclick="${it.act}"><div style="font-size:24px">${it.icon}</div>${itName(it)}</div>`).join(''):'Папка пуста / Empty';
+
+function applyTheme(t,skip){curTheme=t;if(t==='omega'){document.body.className='omega';document.body.style.background='radial-gradient(circle,#500 0%,#100 100%)';if(!skip)saveOS();return}document.body.className=(t==='dark'||(t==='sys'&&matchMedia('(prefers-color-scheme:dark)').matches))?'dark':'';if(omegaActive){omegaActive=false;curWp='#008080'}document.body.style.background=curWp;if(!skip)saveOS()}
+applyTheme(curTheme,true);
+setInterval(()=>{const tm=new Date().toTimeString().slice(0,5);clk.innerText=tm;const lt=document.getElementById('lk-tm');if(lt)lt.innerText=tm},1000);
+const tog=()=>menu.style.display=menu.style.display==='flex'?'none':'flex';
+function sfx(f,d,t='square',s=0,dl=0){if(!soundOn)return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();const tm=ac.currentTime+dl,o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,tm);if(s)o.frequency.exponentialRampToValueAtTime(s,tm+d);g.gain.setValueAtTime(.07,tm);g.gain.exponentialRampToValueAtTime(.001,tm+d);o.connect(g);g.connect(ac.destination);o.start(tm);o.stop(tm+d)}
+const err=()=>sfx(140,.35,'sawtooth',90),chord=()=>[[261,0],[329,.12],[392,.24],[523,.36]].forEach(([f,d])=>sfx(f,.5,'triangle',0,d));
+function runBsod(){err();clearInterval(bsodTimer);let pct=0;document.getElementById('bsod-pct').innerText=0;document.getElementById('bsod').style.display='flex';bsodTimer=setInterval(()=>{pct+=Math.floor(Math.random()*6)+3;if(pct>=100){document.getElementById('bsod-pct').innerText=100;clearInterval(bsodTimer);setTimeout(()=>{document.getElementById('bsod').style.display='none';pwr(1)},1200)}else document.getElementById('bsod-pct').innerText=pct},750)}
+function pwr(m){document.getElementById('boot').style.display='flex';pbtn.style.display='none';if(m===0){sfx(523,.2,'triangle',261);btxt.innerText='Завершение работы IGOS...';setTimeout(()=>{btxt.innerText='Теперь питание можно отключить.';pbtn.style.display='flex'},1000)}else if(m===2){sfx(480,.15,'triangle',300);let p=0;btxt.innerText='Перезагрузка IGOS... 0%';const iv=setInterval(()=>{p+=25;btxt.innerText=`Перезагрузка IGOS... ${p}%`;if(p>=100){clearInterval(iv);document.querySelectorAll('.win').forEach(w=>w.remove());tasks.innerHTML='';setTimeout(()=>pwr(1),400)}},300)}else{chord();btxt.innerText='IGOS BIOS v3.0... Проверка памяти: 640K OK\nЗагрузка ядра...';setTimeout(()=>{document.getElementById('boot').style.display='none';lockOS()},1300)}}
+function renderExp(){
+  const f=Object.keys(fs).map(k=>`<div class="f-item" ondblclick="app('note','${k}')"><div style="font-size:24px">📄</div>${k}</div>`).join('');
+  const g=[installed.mine?`<div class="f-item" ondblclick="app('mine')"><div style="font-size:24px">💣</div>sapper.exe</div>`:'',installed.snake?`<div class="f-item" ondblclick="app('snake')"><div style="font-size:24px">🐍</div>snake.exe</div>`:'',installed.pacman?`<div class="f-item" ondblclick="app('pacman')"><div style="font-size:24px">🟡</div>pacman.exe</div>`:''].join('');
+  return f+g;
+}
+const refreshExps=()=>document.querySelectorAll('.exp:not(.bin-box):not(.fld-box)').forEach(el=>el.innerHTML=renderExp());
+
+function dlVirus(vName,site){
+  if(defenderOn){
+    toast('🛡️ IG Defender',user.lang==='ru'?`Угроза ${vName} с ${site} заблокирована!`:`Threat ${vName} from ${site} blocked!`,'warn');
+  }else{
+    if(!viruses.includes(vName))viruses.push(vName);
+    saveOS();refreshTMs();refreshDefs();
+    toast('⚠️ Внимание! Вирус!',user.lang==='ru'?`Файл ${vName} заразил систему! Включите IG Defender.`:`${vName} infected the system! Enable IG Defender.`,'warn');
+  }
+}
+
+function navNet(id,url){
+  sfx(700,.04);const inp=document.getElementById('nu'+id),box=document.getElementById('np'+id);
+  url=(url||inp.value).trim().toLowerCase();inp.value=url;
+  const bunkerHtml=bunkerUnlocked
+    ?`<div class="bunker-box"><h3 style="margin-top:0">☢️ СЕКРЕТНЫЙ БУНКЕР IGOS</h3><p>Статус ядра: <b style="color:${omegaActive?'#f33':'#0f0'}">${omegaActive?'КРИТИЧЕСКИЙ (ОМЕГА)':'СТАБИЛЕН'}</b> | Доступ: <b>ADMIN</b></p><button style="background:#900;color:#fff;border:1px solid #f00;padding:6px 10px;cursor:pointer;font-weight:bold" onclick="omegaProtocol('${id}')">⚠️ ПРОТОКОЛ ОМЕГА</button> <button style="background:#060;color:#fff;border:1px solid #0f0;padding:6px 10px;cursor:pointer" onclick="resetOmega('${id}')">✅ СТАБИЛИЗИРОВАТЬ ЯДРО</button></div>`
+    :`<div class="bunker-box"><h3 style="margin-top:0;color:#f55">🔒 ДОСТУП ЗАПРЕЩЁН (BUNKER.IL)</h3><p>Код доступа из системного архива:</p><input id="bp${id}" type="password" placeholder="Код..." style="background:#000;color:#0f0;border:1px solid #0f0;padding:4px"> <button style="background:#0f0;color:#000;font-weight:bold;padding:4px 10px;cursor:pointer" onclick="checkBunker('${id}')">Войти</button></div>`;
+  const vSite=(t,d,fn,u)=>`<div style="background:#200;color:#fcc;padding:12px;border:2px dashed #f44;border-radius:6px"><h3 style="margin-top:0;color:#ff6">🎁 ${t}</h3><p>${d}</p><button style="background:#22c55e;color:#000;font-weight:bold;padding:8px 16px;border:none;border-radius:4px;cursor:pointer" onclick="dlVirus('${fn}','${u}')">⬇️ Скачать (${fn})</button></div>`;
+  const pages={
+    'ilnet://home':`<h3 style="margin-top:0">🌐 IlNet Поиск</h3><div style="display:flex;gap:4px;margin-bottom:10px"><input id="ns${id}" placeholder="Адрес..." style="flex:1;padding:3px"><button class="os-btn" onclick="navNet('${id}',document.getElementById('ns${id}').value)">Перейти</button></div><ul><li><span class="net-link" onclick="navNet('${id}','ilgames.os')">ilgames.os</span> — Официальный портал и все обновления</li><li><span class="net-link" onclick="navNet('${id}','wiki.il')">wiki.il</span> — Полная история IGOS</li><li><span class="net-link" onclick="navNet('${id}','forum.il')">forum.il</span> — Форум пользователей</li></ul>`,
+    'ilgames.os':`<h3 style="margin-top:0">🎮 IlGames Official — Все обновления</h3><div style="border:1px solid #888;padding:6px;margin-bottom:6px"><b>🆕 ${OS_VER}:</b><ul style="margin:4px 0;padding-left:18px"><li>Мастер установки IGOS, аккаунты, экран блокировки, русский и английский языки.</li><li>Антивирус <b>IG Defender</b>, всплывающие уведомления и плеер <b>IG Music</b>.</li><li>Добавлен <b>Pac-Man</b> в IlStore и стартовые экраны во всех играх.</li></ul></div><div style="border:1px solid #888;padding:6px;margin-bottom:6px"><b>📦 v2.9:</b><ul style="margin:4px 0;padding-left:18px"><li>Диспетчер задач, перезагрузка с экраном прогресса и подсветка сетки.</li></ul></div><div style="border:1px solid #888;padding:6px;margin-bottom:6px"><b>📦 v2.8 / v2.7 / v2.6:</b><ul style="margin:4px 0;padding-left:18px"><li>Автосохранение, Параметры, темы, форум с банвордами и секретный <code>bunker.il</code>.</li></ul></div>`,
+    'wiki.il':`<h3 style="margin-top:0">📚 IlWiki — Полная история IGOS</h3><p><b>IGOS (IlGames OS)</b> — песочница-эмулятор ОС от <b>IlGames</b>.</p><p><b>Глава 1:</b> Изначально проект задумывался как обычный тестовый проект — 2D игра-эмулятор рабочего стола в духе Win98.</p><p><b>Глава 2:</b> Появились синтезатор звука WebAudio, Калькулятор, Блокнот и файловая система.</p><p><b>Глава 3:</b> Вышли <b>IlStore</b>, сеть <b>IlNet</b>, секретный узел <code>bunker.il</code>, а в <b>v3.0</b> — IG Defender, аккаунты, экран блокировки и Pac-Man.</p>`,
+    'forum.il':`<h3 style="margin-top:0">💬 Форум IlNet</h3><div style="border:1px solid #888;padding:6px;margin-bottom:6px;max-height:130px;overflow-y:auto">${forumPosts.map(p=>`<div style="margin-bottom:4px">${p}</div>`).join('')}</div><div style="display:flex;gap:4px;align-items:center"><span style="font-weight:bold;padding:0 4px">${user.avatar} ${user.name}:</span><input id="fp${id}" placeholder="Сообщение..." style="flex:1;padding:3px" onkeydown="if(event.key==='Enter')postForum('${id}')"><button class="os-btn" onclick="postForum('${id}')">Отправить</button></div>`,
+    'bunker.il':bunkerHtml,
+    'free-igcoins.il':vSite('БЕСПЛАТНЫЕ IG-COINS + ЧИТЫ','Скачайте генератор 99999 монет и читов для Змейки и ПакМана прямо сейчас!','SnakeCheat_Free.exe','free-igcoins.il'),
+    'ram-booster.il':vSite('SUPER RAM BOOSTER 3000%','Ускорьте ваш процессор IlCore-2D в 30 раз одним кликом!','Trojan.IG.WinLocker.exe','ram-booster.il'),
+    'crack-igos.il':vSite('ВЗЛОМ ПАРОЛЯ БУНКЕРА','Автоматический подборщик кодов для bunker.il без регистрации!','BunkerHack_v2.exe','crack-igos.il')
+  };
+  box.innerHTML=pages[url]||`<h3 style="color:#c00">404 — Не найдено</h3><p>Адрес <b>${url}</b> недоступен.</p><span class="net-link" onclick="navNet('${id}','ilnet://home')">← На главную</span>`;
+}
+
+function checkBunker(id){if(document.getElementById('bp'+id).value.trim()==='4815162342'){bunkerUnlocked=true;saveOS();chord();navNet(id,'bunker.il')}else{err();osDialog({title:'BUNKER.IL',msg:'Неверный код доступа! Подсказка лежит в Проводнике.'})}}
+function omegaProtocol(id){
+  err();omegaActive=true;applyTheme('omega');
+  if(!defenderOn&&!viruses.includes('Omega_Worm.sys')){viruses.push('Omega_Worm.sys');saveOS();refreshTMs();refreshDefs();toast('☢️ Омега-вирус!','Защита отключена: червь Omega_Worm.sys проник в ядро!','warn')}
+  else toast('⚠️ Протокол Омега','Активирована аварийная тёмно-красная тема ядра.','warn');
+  navNet(id,'bunker.il');
+}
+function resetOmega(id){sfx(750,.1,'triangle',1000);omegaActive=false;applyTheme('light');navNet(id,'bunker.il');toast('✅ Ядро стабилизировано','Аварийный протокол Омега отключён.','ok')}
+function postForum(id){
+  const tx=document.getElementById('fp'+id).value.trim();if(!tx)return;
+  if(banWords.some(w=>tx.toLowerCase().includes(w))){err();forumPosts.push(`<span style="color:#e33"><i>[Система]: Ваше сообщение нарушает правило форума и было удалено.</i></span>`)}
+  else{sfx(750,.04);forumPosts.push(`<b>${user.name}:</b> ${tx.replace(/</g,'&lt;')}`)}
+  saveOS();navNet(id,'forum.il');
+}
+
+function renderDef(id){
+  const box=document.getElementById('df'+id);if(!box)return;
+  const st=viruses.length?`<span style="color:#ef4444">⚠️ Обнаружены угрозы (${viruses.length})!</span>`:(defenderOn?`<span style="color:#22c55e">✅ Система защищена</span>`:`<span style="color:#f59e0b">⚠️ Защита в реальном времени отключена</span>`);
+  box.innerHTML=`<h3 style="margin:0 0 6px">🛡️ IG Defender</h3><div style="margin-bottom:8px">Статус: <b>${st}</b></div><label style="cursor:pointer;display:block;margin-bottom:8px"><input type="checkbox" ${defenderOn?'checked':''} onchange="defenderOn=this.checked;saveOS();refreshDefs()"> Защита в реальном времени</label><button class="os-btn" style="padding:5px 10px" onclick="scanOS('${id}')">🔍 Сканировать устройство</button><div id="df-sc-${id}" style="margin-top:8px;font-size:12px">${viruses.length?'Заражённые модули: <b>'+viruses.join(', ')+'</b>':''}</div>`;
+}
+const refreshDefs=()=>document.querySelectorAll('[id^="dfw"]').forEach(el=>renderDef(el.id.slice(2)));
+function scanOS(id){
+  const out=document.getElementById('df-sc-'+id);let p=0;sfx(600,.05);
+  const iv=setInterval(()=>{p+=20;if(out)out.innerText=`Сканирование памяти и диска C:\\... ${p}%`;if(p>=100){clearInterval(iv);if(viruses.length){const cnt=viruses.length;viruses.length=0;saveOS();refreshTMs();refreshDefs();toast('🛡️ Угрозы устранены',`Удалено вирусов: ${cnt}`,'ok')}else{if(out)out.innerText='✅ Угроз не обнаружено.';toast('🛡️ IG Defender','Проверка завершена: вирусов нет.','ok')}}},300);
+}
+function setTab(id,tab){
+  sfx(650,.03);const box=document.getElementById('sb'+id);
+  ['main','acc','theme','wp','upd'].forEach(k=>document.getElementById(`tb-${k}-${id}`)?.classList.toggle('act',k===tab));
+  const up=Math.floor((Date.now()-startTime)/1000);
+  if(tab==='main')box.innerHTML=`<h3 style="margin:0 0 8px">🖥️ ${OS_VER}</h3><div><b>Ядро:</b> IGOS-Kernel 3.0 (${user.layout})</div><div><b>Процессор:</b> IlCore-2D CPU @ 3.2 GHz</div><div><b>Время работы:</b> ${up} сек.</div><hr><div style="margin-bottom:6px">Язык / Language: <select onchange="user.lang=this.value;saveOS();renderMenu();renderDesk();setTab('${id}','main')"><option value="ru" ${user.lang==='ru'?'selected':''}>Русский</option><option value="en" ${user.lang==='en'?'selected':''}>English</option></select></div><label style="cursor:pointer"><input type="checkbox" ${soundOn?'checked':''} onchange="soundOn=this.checked;saveOS()"> Системные звуки</label><div style="margin-top:8px"><button class="os-btn" onclick="osDialog({title:'Сброс IGOS',msg:'Удалить аккаунт и все сохранения?',confirm:true,cb:()=>{localStorage.removeItem(SAVE_KEY);location.reload()}})">🔄 Сброс до заводских настроек</button></div>`;
+  if(tab==='acc'){
+    const avs=['😎','🤖','🦊','👾','🐱','🚀'].map(a=>`<button class="os-btn" style="font-size:18px;padding:2px 6px" onclick="user.avatar='${a}';saveOS();setTab('${id}','acc')">${a}</button>`).join(' ');
+    box.innerHTML=`<div><b>Аватар:</b> ${avs}</div><div style="margin:8px 0"><b>Никнейм:</b> <input id="ac-nm-${id}" value="${user.name}" style="width:120px;padding:2px 4px"> <button class="os-btn" onclick="user.name=document.getElementById('ac-nm-${id}').value.trim()||user.name;saveOS();toast('Профиль','Никнейм обновлён!','ok')">OK</button></div><hr><div style="font-weight:bold;margin-bottom:4px">Смена пароля:</div>${user.pass?`<input id="ac-old-${id}" type="password" placeholder="Старый пароль" style="width:100%;margin-bottom:4px;padding:3px">`:''}<input id="ac-n1-${id}" type="password" placeholder="Новый пароль" style="width:100%;margin-bottom:4px;padding:3px"><input id="ac-n2-${id}" type="password" placeholder="Повтор нового пароля" style="width:100%;margin-bottom:6px;padding:3px"><button class="os-btn" onclick="chgPass('${id}')">🔑 Сменить пароль</button>`;
+  }
+  if(tab==='theme')box.innerHTML=`<div style="margin-bottom:8px"><b>Тема оформления:</b></div><div style="display:flex;flex-direction:column;gap:6px"><button class="os-btn" style="padding:6px" onclick="sfx(650,.04);applyTheme('light')">☀️ Светлая (Классика 98)</button><button class="os-btn" style="padding:6px" onclick="sfx(650,.04);applyTheme('dark')">🌙 Тёмная тема</button><button class="os-btn" style="padding:6px" onclick="sfx(650,.04);applyTheme('sys')">💻 Системная</button>${omegaActive?'<div style="color:#f55;font-weight:bold;margin-top:4px">☢️ Активна секретная тема «Омега»</div>':''}</div>`;
+  if(tab==='wp')box.innerHTML=`<div><b>Фон рабочего стола:</b></div><div class="wp-grid"><button class="wp-btn" style="background:#008080" onclick="setWp('#008080')">Классика 98</button><button class="wp-btn" style="background:#3a8ee6" onclick="setWp(blissWp)">Безмятежность</button><button class="wp-btn" style="background:#0a0e1a" onclick="setWp('#0a0e1a')">Ночной космос</button><button class="wp-btn" style="background:linear-gradient(135deg,#001a00,#004d00)" onclick="setWp('linear-gradient(135deg,#001a00,#004d00)')">Матрица</button></div><div style="margin-top:8px">Свой цвет: <input type="color" value="#008080" onchange="setWp(this.value)"></div>`;
+  if(tab==='upd')box.innerHTML=`<h3 style="margin:0 0 6px">🚀 Текущая версия: ${OS_VER}</h3><ul style="margin:0;padding-left:18px;line-height:1.5"><li>Установщик IGOS (OOBE), аккаунты, экран блокировки, RU/EN языки.</li><li><b>IG Defender</b>, всплывающие уведомления и плеер <b>IG Music</b>.</li><li>Добавлен <b>Pac-Man</b> в IlStore и стартовые меню в играх.</li></ul>`;
+}
+
+function chgPass(id){
+  const old=user.pass?(document.getElementById('ac-old-'+id)?.value||''):'';
+  const n1=document.getElementById('ac-n1-'+id).value,n2=document.getElementById('ac-n2-'+id).value;
+  if(user.pass&&old!==user.pass){err();return osDialog({title:'Ошибка',msg:'Неверный старый пароль!'})}
+  if(n1!==n2){err();return osDialog({title:'Ошибка',msg:'Новые пароли не совпадают!'})}
+  user.pass=n1;saveOS();toast('Безопасность','Пароль успешно изменён!','ok');setTab(id,'acc');
+}
+
+function renderTM(id){
+  const box=document.getElementById('tm'+id);if(!box)return;
+  const wins=[...document.querySelectorAll('.win:not([style*="relative"])')].map(w=>({id:w.id,name:w.querySelector('.bar span').innerText}));
+  const actHtml=wins.length?wins.map(w=>`<div class="tm-row"><span>🪟 ${w.name}</span><button class="os-btn" onclick="clsW('${w.id}');refreshTMs()">Снять</button></div>`).join(''):'<div class="tm-row">Нет активных окон</div>';
+  const virHtml=viruses.map(v=>`<div class="tm-row" style="color:#ef4444"><span>☣️ <b>${v}</b> (Угроза)</span><button class="os-btn" onclick="app('def')">В Defender</button></div>`).join('');
+  const bgHtml=bgProcs.map((p,i)=>`<div class="tm-row"><div><b>${p.name}</b> (${p.on?'Вкл':'Выкл'})<div style="font-size:11px;opacity:.7">${p.desc}</div></div><button class="os-btn" onclick="bgProcs[${i}].on=!bgProcs[${i}].on;sfx(650,.04);refreshTMs()">${p.on?'Стоп':'Старт'}</button></div>`).join('');
+  const sysHtml=sysProcs.map((p,i)=>`<div class="tm-row"><div><b>⚙️ ${p.name}</b><div style="font-size:11px;opacity:.7">${p.desc}</div></div><button class="os-btn" onclick="killSys(${i})">Завершить</button></div>`).join('');
+  box.innerHTML=`<div class="tm-sec">Активные (${wins.length + viruses.length})</div>${virHtml}${actHtml}<div class="tm-sec">Фоновые процессы</div>${bgHtml}<div class="tm-sec">Процессы IGOS</div>${sysHtml}`;
+}
+const refreshTMs=()=>document.querySelectorAll('[id^="tmw"]').forEach(el=>renderTM(el.id.slice(2)));
+function killSys(i){if(sysProcs[i].crit){err();osDialog({title:'IGOS Kernel',msg:`⚠️ Отказано! Завершение ${sysProcs[i].name} вызовет сбой ядра.`,cb:()=>runBsod()})}else{err();osDialog({title:'Защита IGOS',msg:`Процесс ${sysProcs[i].name} перезапущен службой защиты.`})}}
+
+function playTrack(idx){
+  clearInterval(curMusic);const tracks=[[261,329,392,523,392,329],[440,494,523,587,659,523],[330,392,440,392,330,294]];
+  let step=0;curMusic=setInterval(()=>{const nts=tracks[idx];sfx(nts[step%nts.length],.16,'triangle');step++},240);
+}
+const stopMusic=()=>{clearInterval(curMusic);curMusic=null};
+  a.forEach((v,i)=>{const d=document.createElement('div');d.className='cell';dv.push(d);d.onclick=()=>{if(d.classList.contains('open'))return;d.classList.add('open');if(v==='M'){err();a.forEach((m,x)=>{if(m==='M'){dv[x].classList.add('open');dv[x].innerText='💣'}});d.innerText='💥';d.style.background='red';document.getElementById('mt'+id).innerText=tr('over');ov.style.display='flex';return}sfx(750,.03);let c=0;for(let r=-1;r<=1;r++)for(let l=-1;l<=1;l++){let nr=(i/8|0)+r,nc=i%8+l;if(nr>=0&&nr<8&&nc>=0&&nc<8&&a[nr*8+nc]==='M')c++}if(c)d.innerText=c};g.appendChild(d)});
+}
+
+function initS(id){
+  clearInterval(window['st_'+id]);const c=document.getElementById('sn'+id),ctx=c.getContext('2d'),ov=document.getElementById('so'+id);
+  ov.style.display='none';document.getElementById('sc'+id).innerText=0;let snk=[{x:7,y:7}],dir={x:1,y:0},fd={x:11,y:7},sc=0;
+  window.onkeydown=e=>{const k=e.key.toLowerCase();if((k==='arrowup'||k==='w')&&dir.y===0)dir={x:0,y:-1};if((k==='arrowdown'||k==='s')&&dir.y===0)dir={x:0,y:1};if((k==='arrowleft'||k==='a')&&dir.x===0)dir={x:-1,y:0};if((k==='arrowright'||k==='d')&&dir.x===0)dir={x:1,y:0}};
+  window['st_'+id]=setInterval(()=>{const h={x:snk[0].x+dir.x,y:snk[0].y+dir.y};if(h.x<0||h.y<0||h.x>=16||h.y>=16||snk.some(s=>s.x===h.x&&s.y===h.y)){clearInterval(window['st_'+id]);err();document.getElementById('st'+id).innerText=tr('over');document.getElementById('fsc'+id).innerText=`${tr('score')}: ${sc}`;ov.style.display='flex';return}snk.unshift(h);if(h.x===fd.x&&h.y===fd.y){sc+=10;document.getElementById('sc'+id).innerText=sc;sfx(880,.06,'triangle',1200);fd={x:Math.random()*16|0,y:Math.random()*16|0}}else snk.pop();ctx.fillStyle='#111';ctx.fillRect(0,0,240,240);ctx.fillStyle='#f33';ctx.fillRect(fd.x*15,fd.y*15,14,14);ctx.fillStyle='#0f0';snk.forEach(s=>ctx.fillRect(s.x*15,s.y*15,14,14))},150);
+}
+
+function initPac(id){
+  clearInterval(window['st_'+id]);const c=document.getElementById('pc'+id),ctx=c.getContext('2d'),ov=document.getElementById('po'+id);
+  ov.style.display='none';document.getElementById('psc'+id).innerText=0;
+  const rows=['11111111111','10000100001','10110101101','10000000001','10101110101','10000100001','11110101111','10000000001','10111011101','11111111111'];
+  const map=rows.join('').split('').map(Number),dots=map.map(v=>v===0?1:0);let px=1,py=1,dx=0,dy=0,gx=9,gy=7,sc=0;dots[12]=0;
+  window.onkeydown=e=>{const k=e.key.toLowerCase();if(k==='arrowup'||k==='w'){dx=0;dy=-1}if(k==='arrowdown'||k==='s'){dx=0;dy=1}if(k==='arrowleft'||k==='a'){dx=-1;dy=0}if(k==='arrowright'||k==='d'){dx=1;dy=0}};
+  window['st_'+id]=setInterval(()=>{
+    if(map[(py+dy)*11+(px+dx)]===0){px+=dx;py+=dy}
+    if(dots[py*11+px]){dots[py*11+px]=0;sc+=10;document.getElementById('psc'+id).innerText=sc;sfx(680,.04,'triangle',920)}
+    const dirs=[[1,0],[-1,0],[0,1],[0,-1]].filter(([mx,my])=>map[(gy+my)*11+(gx+mx)]===0);
+    if(dirs.length){dirs.sort((a,b)=>Math.hypot(gx+a[0]-px,gy+a[1]-py)-Math.hypot(gx+b[0]-px,gy+b[1]-py));const mv=Math.random()<.7?dirs[0]:dirs[Math.random()*dirs.length|0];gx+=mv[0];gy+=mv[1]}
+    if((px===gx&&py===gy)||!dots.includes(1)){clearInterval(window['st_'+id]);px===gx&&py===gy?err():chord();document.getElementById('pt'+id).innerText=px===gx&&py===gy?tr('over'):'🏆 Win!';document.getElementById('pfsc'+id).innerText=`${tr('score')}: ${sc}`;ov.style.display='flex';return}
+    ctx.fillStyle='#000';ctx.fillRect(0,0,240,240);
+    for(let i=0;i<110;i++){const x=(i%11)*21+4,y=(i/11|0)*22+10;if(map[i]===1){ctx.fillStyle='#1d4ed8';ctx.fillRect(x,y,20,21)}else if(dots[i]){ctx.fillStyle='#fde047';ctx.fillRect(x+8,y+8,4,4)}}
+    ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(px*21+14,py*22+20,8,0,6.28);ctx.fill();
+    ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(gx*21+14,gy*22+20,8,0,6.28);ctx.fill();
+  },200);
+}
+
+if(!user.setupDone)document.getElementById('oobe').style.display='flex';else lockOS();
+</script>
+</body>
+</html>
