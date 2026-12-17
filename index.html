@@ -246,7 +246,6 @@ function navNet(id,url){
     <ul><li><b>ilgames.os</b> — официальный портал разработчика со списком всех патчей.</li><li><b>forum.il</b> — пользовательский форум с автомодерацией запрещённых слов.</li><li><b>bunker.il</b> — закрытый узел управления ядром IGOS (код доступа спрятан в системном файле <code>secret.txt</code> в Проводнике).</li></ul>
     <h4>3. Пасхалки и советы</h4>
     <p>В <b>Терминале</b> доступны команды <code>help</code>, <code>ver</code>, <code>dir</code>, <code>taskmgr</code>, <code>bsod</code> и <code>reboot</code>. Перетаскивание ярлыков поверх папок или Корзины перемещает их внутрь, а в сети IlNet стоит остерегаться фишинговых сайтов при отключённом <b>IG Defender</b>.</p>`,
-,
     'forum.il':`<h3 style="margin-top:0">💬 Форум IlNet</h3><div style="border:1px solid #888;padding:6px;margin-bottom:6px;max-height:130px;overflow-y:auto">${forumPosts.map(p=>`<div style="margin-bottom:4px">${p}</div>`).join('')}</div><div style="display:flex;gap:4px;align-items:center"><span style="font-weight:bold;padding:0 4px">${user.avatar} ${user.name}:</span><input id="fp${id}" placeholder="Сообщение..." style="flex:1;padding:3px" onkeydown="if(event.key==='Enter')postForum('${id}')"><button class="os-btn" onclick="postForum('${id}')">Отправить</button></div>`,
     'bunker.il':bunkerHtml,
     'free-igcoins.il':vSite('БЕСПЛАТНЫЕ IG-COINS + ЧИТЫ','Скачайте генератор 99999 монет и читов для Змейки и ПакМана прямо сейчас!','SnakeCheat_Free.exe','free-igcoins.il'),
