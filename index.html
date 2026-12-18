@@ -12,7 +12,7 @@
   #desk{flex:1;position:relative;overflow:hidden}
   #grid-hl{position:absolute;width:76px;height:76px;background:#fff4;border:1px dashed #fffc;border-radius:4px;pointer-events:none;display:none;z-index:5;transition:left .06s,top .06s}
   .icon{position:absolute;width:76px;height:76px;text-align:center;color:#fff;cursor:pointer;text-shadow:1px 1px 2px #000;padding:4px;border:1px solid transparent;transition:left .1s,top .1s;z-index:10}
-  .icon:hover{background:#00008059;border:1px dotted #fff}.icon div{font-size:30px;pointer-events:none}.icon span{pointer-events:none;word-break:break-word;display:block;margin-top:2px;font-size:12px}
+  .icon:hover,.icon.sel{background:#00008059;border:1px dotted #fff}#sel-box{position:absolute;background:rgba(0,120,215,0.28);border:1px solid #3399ff;pointer-events:none;display:none;z-index:20}
   .win{position:absolute;background:var(--win-bg);color:var(--txt);border:2px solid;border-color:var(--b-light) var(--b-dark) var(--b-dark) var(--b-light);box-shadow:2px 2px 6px #0007;display:flex;flex-direction:column;min-width:290px;min-height:210px;resize:both;overflow:hidden;container-type:size}
   .win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;resize:none}
   .bar{background:linear-gradient(90deg,var(--bar1),var(--bar2));color:#fff;padding:3px 6px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;cursor:move;flex-shrink:0}
@@ -158,8 +158,25 @@ function renderMenu(){
 }
 renderMenu();
 const itName=it=>it.tk?tr(it.tk):it.name;
-function renderDesk(){desk.innerHTML=`<div id="grid-hl"></div>`+deskItems.map(it=>`<div class="icon" id="${it.id}" style="left:${12+it.gx*GRID}px;top:${12+it.gy*GRID}px" onmousedown="dragIcon(event,'${it.id}')" ondblclick="${it.act}"><div>${it.id==='ic-bin'?(trash.length?'♻️':'🗑️'):it.icon}</div><span>${itName(it)}</span></div>`).join('')}
+function renderDesk(){desk.innerHTML=`<div id="grid-hl"></div><div id="sel-box"></div>`+deskItems.map(it=>`<div class="icon" id="${it.id}" style="left:${12+it.gx*GRID}px;top:${12+it.gy*GRID}px" onmousedown="dragIcon(event,'${it.id}')" ondblclick="${it.act}"><div>${it.id==='ic-bin'?(trash.length?'♻️':'🗑️'):it.icon}</div><span>${itName(it)}</span></div>`).join('')}
 renderDesk();
+
+desk.onmousedown=e=>{
+  if(e.target!==desk||e.button!==0)return;
+  document.querySelectorAll('.icon.sel').forEach(el=>el.classList.remove('sel'));
+  const sb=document.getElementById('sel-box'),r=desk.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;
+  sb.style.cssText=`display:block;left:${sx}px;top:${sy}px;width:0;height:0`;
+  document.onmousemove=ev=>{
+    const cx=Math.max(0,Math.min(r.width,ev.clientX-r.left)),cy=Math.max(0,Math.min(r.height,ev.clientY-r.top));
+    const x=Math.min(sx,cx),y=Math.min(sy,cy),w=Math.abs(cx-sx),h=Math.abs(cy-sy);
+    sb.style.left=x+'px';sb.style.top=y+'px';sb.style.width=w+'px';sb.style.height=h+'px';
+    document.querySelectorAll('#desk .icon').forEach(ic=>{
+      const ix=ic.offsetLeft,iy=ic.offsetTop;
+      ic.classList.toggle('sel',x<ix+76&&x+w>ix&&y<iy+76&&y+h>iy);
+    });
+  };
+  document.onmouseup=()=>{document.onmousemove=null;document.onmouseup=null;sb.style.display='none'};
+};
 
 function dragIcon(e,id){
   if(e.button!==0)return;
