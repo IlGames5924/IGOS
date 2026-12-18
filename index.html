@@ -194,7 +194,17 @@ function openCtx(e){
 }
 function newFolder(gx,gy){osDialog({title:tr('newFld'),msg:user.lang==='ru'?'Введите имя папки:':'Folder name:',input:true,def:(user.lang==='ru'?'Папка ':'Folder ')+(++folderCnt),cb:nm=>{if(!nm.trim())return;const pos=deskItems.some(x=>x.gx===gx&&x.gy===gy)?freeSlot():{gx,gy},fid='fld-'+Date.now();folders[fid]={name:nm.trim(),items:[]};deskItems.push({id:fid,icon:'📁',name:nm.trim(),act:`app('fld','${fid}')`,gx:pos.gx,gy:pos.gy});sfx(750,.06);renderDesk();saveOS()}})}
 function toTrash(id){const i=deskItems.findIndex(x=>x.id===id);if(i<0||deskItems[i].fixed)return;trash.push(deskItems.splice(i,1)[0]);sfx(350,.08,'triangle',180);renderDesk();refreshBins();saveOS()}
-function restoreItem(i){const it=trash.splice(i,1),p=freeSlot();it.gx=p.gx;it.gy=p.gy;deskItems.push(it);sfx(650,.08,'triangle',900);renderDesk();refreshBins();saveOS()}
+function restoreItem(i){
+  const it = trash.splice(i, 1)[0], p = freeSlot();
+  if(!it) return;
+  it.gx = p.gx;
+  it.gy = p.gy;
+  deskItems.push(it);
+  sfx(650,.08,'triangle',900);
+  renderDesk();
+  refreshBins();
+  saveOS();
+}
 function emptyBin(){if(!trash.length)return;trash.length=0;sfx(220,.15,'sawtooth',110);renderDesk();refreshBins();saveOS()}
 const refreshBins=()=>document.querySelectorAll('.bin-box').forEach(el=>el.innerHTML=renderBinItems());
 const renderBinItems=()=>trash.length?trash.map((it,i)=>`<div class="f-item" onclick="restoreItem(${i})"><div style="font-size:24px">${it.icon}</div>${itName(it)}</div>`).join(''):'Пусто / Empty';
