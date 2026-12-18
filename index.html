@@ -238,7 +238,7 @@ const err=()=>sfx(140,.35,'sawtooth',90),chord=()=>[[261,0],[329,.12],[392,.24],
 function runBsod(){stopMusic();err();clearInterval(bsodTimer);let pct=0;document.getElementById('bsod-pct').innerText=0;document.getElementById('bsod').style.display='flex';bsodTimer=setInterval(()=>{pct+=Math.floor(Math.random()*6)+3;if(pct>=100){document.getElementById('bsod-pct').innerText=100;clearInterval(bsodTimer);setTimeout(()=>{document.getElementById('bsod').style.display='none';pwr(1)},1200)}else document.getElementById('bsod-pct').innerText=pct},750)}
 function pwr(m){stopMusic();document.getElementById('boot').style.display='flex';pbtn.style.display='none';if(m===0){sfx(523,.2,'triangle',261);btxt.innerText='Завершение работы IGOS...';setTimeout(()=>{btxt.innerText='Теперь питание можно отключить.';pbtn.style.display='flex'},1000)}else if(m===2){sfx(480,.15,'triangle',300);let p=0;btxt.innerText='Перезагрузка IGOS... 0%';const iv=setInterval(()=>{p+=25;btxt.innerText=`Перезагрузка IGOS... ${p}%`;if(p>=100){clearInterval(iv);document.querySelectorAll('.win').forEach(w=>w.remove());tasks.innerHTML='';setTimeout(()=>pwr(1),400)}},300)}else{chord();btxt.innerText='IGOS BIOS v3.0... Проверка памяти: 640K OK\nЗагрузка ядра...';setTimeout(()=>{document.getElementById('boot').style.display='none';lockOS()},1300)}}
 function renderExp(){
-  const f=Object.keys(fs).map(k=>`<div class="f-item" ondblclick="app('note','${k}')"><div style="font-size:24px">📄</div>${k}</div>`).join('');
+  const f=Object.keys(fs).map(k=>{const isImg=k.toLowerCase().endsWith('.png');return `<div class="f-item" ondblclick="app('${isImg?'img':'note'}','${k}')"><div style="font-size:24px">${isImg?'🖼️':'📄'}</div>${k}</div>`}).join('');
   const g=[installed.mine?`<div class="f-item" ondblclick="app('mine')"><div style="font-size:24px">💣</div>sapper.exe</div>`:'',installed.snake?`<div class="f-item" ondblclick="app('snake')"><div style="font-size:24px">🐍</div>snake.exe</div>`:'',installed.pacman?`<div class="f-item" ondblclick="app('pacman')"><div style="font-size:24px">🟡</div>pacman.exe</div>`:''].join('');
   return f+g;
 }
@@ -342,21 +342,43 @@ function renderTM(id){
 const refreshTMs=()=>document.querySelectorAll('[id^="tmw"]').forEach(el=>renderTM(el.id.slice(2)));
 function killSys(i){if(sysProcs[i].crit){err();osDialog({title:'IGOS Kernel',msg:`⚠️ Отказано! Завершение ${sysProcs[i].name} вызовет сбой ядра.`,cb:()=>runBsod()})}else{err();osDialog({title:'Защита IGOS',msg:`Процесс ${sysProcs[i].name} перезапущен службой защиты.`})}}
 
-function playTrack(idx){
-  stopMusic();
-  const tracks=[,
- ,
-    [523,1046,784,659,1046,784,659,0,554,1108,830,698,1108,830,698,0,523,1046,784,659,1046,784,659,0,659,698,740,0,740,784,830,0,830,880,932,0,1046,0,784,0,659,523,587,659,698,0,587,0,523,659,784,1046,987,784,659,523,587,698,880,1046,987,784,587,0,659,784,1046,1318,1174,1046,987,784,880,1046,1174,987,1046,0,784,0,523,0,659,0,784,0,1046,0,784,659,587,493,523,0,0,0]
-  ];
-  const waves=['triangle','sawtooth','square'];
-  let step=0;
-  curMusic=setInterval(()=>{
-    const nts=tracks[idx],f=nts[step%nts.length];
-    if(f>0)sfx(f,.22,waves[idx]);
-    step++;
-  },320);
+let musState={idx:-1,step:0,paused:false,tracks:[
+  {name:'IGOS_Boot_Theme.mp3',wave:'triangle',spd:310,nts:'261,329,392,523,493,392,329,0,293,349,440,587,523,440,349,0,261,329,392,523,659,587,523,392,440,523,493,392,523,0,0,0,329,392,493,659,587,493,392,0,349,440,523,698,659,523,440,0,392,493,587,784,659,523,392,329,293,349,440,493,523,0,0,0,523,659,784,1046,987,784,659,523,587,698,880,1046,987,784,587,0,659,784,1046,987,784,659,523,392,440,523,493,392,523,0,0,0'.split(',').map(Number)},
+  {name:'Cyber_Bunker_8Bit.mp3',wave:'sawtooth',spd:280,nts:'110,110,130,110,146,110,130,110,164,164,146,130,110,98,110,0,110,110,130,110,146,110,164,146,196,174,164,146,130,110,98,0,220,0,220,261,293,261,220,196,220,0,261,293,329,293,261,0,164,164,196,220,246,220,196,164,146,130,110,98,110,0,0,0,110,130,146,164,174,164,146,130,146,164,196,220,196,164,146,0,220,196,164,146,130,110,98,82,110,130,110,98,110,0,0,0'.split(',').map(Number)},
+  {name:'Retro_Pac_Arcade.mp3',wave:'square',spd:165,nts:'523,1046,784,659,1046,784,659,0,554,1108,830,698,1108,830,698,0,523,1046,784,659,1046,784,659,0,659,698,740,0,740,784,830,0,830,880,932,0,1046,0,784,0,659,523,587,659,698,0,587,0,523,659,784,1046,987,784,659,523,587,698,880,1046,987,784,587,0,659,784,1046,1318,1174,1046,987,784,880,1046,1174,987,1046,0,784,0,523,0,659,0,784,0,1046,0,784,659,587,493,523,0,0,0'.split(',').map(Number)}
+]};
+function updMusUI(){
+  const trk=musState.tracks[musState.idx];
+  const left=trk?Math.max(0,Math.ceil((trk.nts.length-musState.step)*trk.spd/1000)):0;
+  const pct=trk?Math.min(100,Math.round(musState.step/trk.nts.length*100)):0;
+  const tm=`00:${String(left).padStart(2,'0')}`;
+  document.querySelectorAll('.mus-ui').forEach(el=>{
+    el.querySelector('.m-nm').innerText=trk?('🎵 '+trk.name):'⏹️ Не выбрано';
+    el.querySelector('.m-tm').innerText=trk?('-'+tm):'00:00';
+    el.querySelector('.m-bar').style.width=pct+'%';
+    const pb=el.querySelector('.m-pbtn');pb.disabled=!trk;pb.innerText=musState.paused?'▶️ Продолжить':'⏸️ Пауза';
+  });
 }
-const stopMusic=()=>{clearInterval(curMusic);curMusic=null};
+function runMusLoop(){
+  clearInterval(curMusic);
+  const trk=musState.tracks[musState.idx];if(!trk)return;
+  curMusic=setInterval(()=>{
+    if(musState.paused)return;
+    if(musState.step>=trk.nts.length){stopMusic();return}
+    const f=trk.nts[musState.step];
+    if(f>0)sfx(f,musState.idx===2?.12:.22,trk.wave);
+    musState.step++;updMusUI();
+  },trk.spd);
+}
+function playTrack(idx){
+  musState.idx=idx;musState.step=0;musState.paused=false;
+  updMusUI();runMusLoop();
+}
+function togglePauseMus(){
+  if(musState.idx<0)return;
+  musState.paused=!musState.paused;updMusUI();
+}
+const stopMusic=()=>{clearInterval(curMusic);curMusic=null;musState.idx=-1;musState.step=0;musState.paused=false;updMusUI()};
 
 function app(t,arg=''){
   if((t==='mine'||t==='snake'||t==='pacman')&&!installed[t]){err();return app('store')}
@@ -367,7 +389,7 @@ function app(t,arg=''){
   const fld=folders[arg];
   const cfg={
     def:['IG Defender',`<div id="df${id}" style="flex:1;overflow:auto"></div>`],
-    mus:['IG Music — 8-Bit Synth',`<div style="display:flex;flex-direction:column;gap:6px"><button class="os-btn" style="padding:6px" onclick="playTrack(0)">▶️ Трек 1: IGOS Boot Theme</button><button class="os-btn" style="padding:6px" onclick="playTrack(1)">▶️ Трек 2: Cyber Bunker 8-Bit</button><button class="os-btn" style="padding:6px" onclick="playTrack(2)">▶️ Трек 3: Retro Pac-Arcade</button><button class="os-btn" style="padding:6px;margin-top:4px" onclick="stopMusic()">⏹️ Стоп</button></div>`],
+    mus:['IG Music — 8-Bit Synth',`<div style="display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:6px"><div style="display:flex;flex-direction:column;gap:5px"><button class="os-btn" style="padding:5px;text-align:left" onclick="playTrack(0)">▶️ 1. IGOS_Boot_Theme.mp3</button><button class="os-btn" style="padding:5px;text-align:left" onclick="playTrack(1)">▶️ 2. Cyber_Bunker_8Bit.mp3</button><button class="os-btn" style="padding:5px;text-align:left" onclick="playTrack(2)">▶️ 3. Retro_Pac_Arcade.mp3</button></div><div class="mus-ui" style="background:var(--field);border:2px inset var(--b-dark);padding:6px"><div style="display:flex;justify-content:space-between;font-family:monospace;font-size:12px;margin-bottom:4px"><span class="m-nm">⏹️ Не выбрано</span><span class="m-tm">00:00</span></div><div style="height:8px;background:#222;border:1px inset #888;margin-bottom:6px"><div class="m-bar" style="height:100%;width:0%;background:#1084d0;transition:width .15s"></div></div><div style="display:flex;gap:6px"><button class="os-btn m-pbtn" style="flex:1;padding:4px" onclick="togglePauseMus()" disabled>⏸️ Пауза</button><button class="os-btn" style="padding:4px 10px" onclick="stopMusic()">⏹️ Стоп</button></div></div></div>`],
     tm:['Диспетчер задач IGOS',`<div id="tm${id}" style="flex:1;overflow:auto"></div>`],
     set:['Параметры IGOS',`<div class="tabs"><button class="tab-b act" id="tb-main-${id}" onclick="setTab('${id}','main')">Главная</button><button class="tab-b" id="tb-acc-${id}" onclick="setTab('${id}','acc')">Аккаунт</button><button class="tab-b" id="tb-theme-${id}" onclick="setTab('${id}','theme')">Тема</button><button class="tab-b" id="tb-wp-${id}" onclick="setTab('${id}','wp')">Обои</button><button class="tab-b" id="tb-upd-${id}" onclick="setTab('${id}','upd')">Обновления</button></div><div id="sb${id}" style="flex:1;overflow:auto"></div>`],
     net:['IlNet — Браузер',`<div class="net-bar"><button class="os-btn" onclick="navNet('${id}','ilnet://home')">🏠</button><input id="nu${id}" value="ilnet://home" onkeydown="if(event.key==='Enter')navNet('${id}')"><button class="os-btn" onclick="navNet('${id}')">Перейти</button></div><div class="net-page" id="np${id}"></div>`],
@@ -378,18 +400,20 @@ function app(t,arg=''){
     note:[tr('note'),`<div style="display:flex;gap:4px;margin-bottom:4px"><input id="fn${id}" value="${arg||'new_note.txt'}" style="flex:1;padding:2px 4px"><button class="os-btn" onclick="saveNote('${id}')">${tr('save')}</button></div><textarea id="nt${id}">${fs[arg]||''}</textarea>`],
     calc:[tr('calc'),`<div class="calc-wrap"><input id="ci${id}" class="calc-inp" readonly><div class="calc-g">${btns}</div></div>`],
     term:[tr('term'),`<div class="term" id="t${id}"><div>${OS_VER}. Type help</div><div>C:\\> <input onkeydown="cmd(event,'${id}')"></div></div>`],
-    paint:['Paint',`<div style="margin-bottom:4px"><input type="color" id="c${id}"> <button class="os-btn" onclick="sfx(500,.05);clearP('${id}')">${tr('clr')}</button></div><canvas class="paint" id="p${id}" width="320" height="200"></canvas>`],
+    paint:['Paint',`<div style="display:flex;gap:4px;margin-bottom:4px;align-items:center"><input type="color" id="c${id}"><input id="pn${id}" value="art.png" style="flex:1;padding:2px 4px"><button class="os-btn" onclick="savePaint('${id}')">${tr('save')}</button><button class="os-btn" onclick="sfx(500,.05);clearP('${id}')">${tr('clr')}</button></div><canvas class="paint" id="p${id}" width="320" height="200"></canvas>`],
+    img:[arg||'Изображение',`<div style="flex:1;display:flex;align-items:center;justify-content:center;background:#111;border:1px inset var(--b-dark);overflow:hidden"><img src="${fs[arg]||''}" style="max-width:100%;max-height:100%;background:#fff"></div>`],
     mine:['Сапёр',`<div class="game-wrap"><div class="grid" id="m${id}"></div><div class="over-ov" id="mo${id}"><div class="over-box"><div style="font-size:28px">💣</div><b id="mt${id}">Сапёр</b><div style="margin-top:8px"><button class="os-btn" style="padding:5px 14px" onclick="sfx(600,.05);initM('${id}')">${tr('play')}</button></div></div></div></div>`],
     snake:['Змейка',`<div class="game-wrap"><div>${tr('score')}: <b id="sc${id}">0</b></div><canvas class="game-c" id="sn${id}" width="240" height="240"></canvas><div class="over-ov" id="so${id}"><div class="over-box"><div style="font-size:28px">🐍</div><b id="st${id}">Змейка</b><div id="fsc${id}" style="font-size:11px;margin-top:4px"></div><div style="margin-top:8px"><button class="os-btn" style="padding:5px 14px" onclick="sfx(600,.05);initS('${id}')">${tr('play')}</button></div></div></div></div>`],
     pacman:['Pac-Man',`<div class="game-wrap"><div>${tr('score')}: <b id="psc${id}">0</b> (WASD / Стрелки)</div><canvas class="game-c" id="pc${id}" width="240" height="240"></canvas><div class="over-ov" id="po${id}"><div class="over-box"><div style="font-size:28px">🟡</div><b id="pt${id}">Pac-Man</b><div id="pfsc${id}" style="font-size:11px;margin-top:4px"></div><div style="margin-top:8px"><button class="os-btn" style="padding:5px 14px" onclick="sfx(600,.05);initPac('${id}')">${tr('play')}</button></div></div></div></div>`]
   }[t];
   w.innerHTML=`<div class="bar" onmousedown="drag(event,'${id}')" ondblclick="maxW('${id}')"><span>${cfg[0]}</span><div><button onclick="minW('${id}')">_</button><button onclick="maxW('${id}')">□</button><button onclick="clsW('${id}')">✕</button></div></div><div class="body">${cfg[1]}</div>`;
   desk.appendChild(w);tasks.innerHTML+=`<div class="t-item" id="tk${id}" onclick="resW('${id}')">${cfg[0]}</div>`;refreshTMs();
-  if(t==='def')renderDef(id);if(t==='tm')renderTM(id);if(t==='set')setTab(id,arg||'main');if(t==='net')navNet(id,'ilnet://home');if(t==='paint')initP(id);
+    if(t==='mus')updMusUI();if(t==='def')renderDef(id);if(t==='tm')renderTM(id);if(t==='set')setTab(id,arg||'main');if(t==='net')navNet(id,'ilnet://home');if(t==='paint')initP(id);
 }
 
 const setWp=bg=>{sfx(650,.05);omegaActive=false;curWp=bg;if(curTheme==='omega')applyTheme('light');else{document.body.style.background=bg;saveOS()}};
 function saveNote(id){let nm=document.getElementById('fn'+id).value.trim()||'note.txt';if(!nm.includes('.'))nm+='.txt';fs[nm]=document.getElementById('nt'+id).value;sfx(850,.08,'triangle',1100);refreshExps();saveOS();toast(tr('note'),`${nm} сохранён`,'ok')}
+function savePaint(id){let nm=document.getElementById('pn'+id).value.trim()||'art.png';if(!nm.toLowerCase().endsWith('.png'))nm+='.png';fs[nm]=document.getElementById('p'+id).toDataURL('image/png');sfx(850,.08,'triangle',1100);refreshExps();saveOS();toast('Paint',`${nm} сохранён в Проводник!`,'ok')}
 function installApp(k,id){const b=document.getElementById(`sb-${k}-${id}`);if(!b||installed[k])return;b.disabled=true;let p=0;sfx(600,.05);const mt={mine:['💣','Сапёр'],snake:['🐍','Змейка'],pacman:['🟡','Pac-Man']}[k],iv=setInterval(()=>{p+=25;b.innerText=`⏳ ${p}%`;sfx(500+p*3,.04);if(p>=100){clearInterval(iv);installed[k]=true;b.innerText='✅ Установлено';renderMenu();const pos=freeSlot();deskItems.push({id:'ic-'+k,icon:mt[0],name:mt[1],act:`app('${k}')`,gx:pos.gx,gy:pos.gy});renderDesk();refreshExps();chord();saveOS();toast('IlStore',`${mt[1]} установлен!`,'ok')}},280)}
 function clc(id,b){const i=document.getElementById('ci'+id);sfx(700,.03);if(b==='C')i.value='';else if(b==='='){try{i.value=Function('return '+i.value)()}catch{err();i.value='Error'}}else i.value+=b}
 const minW=id=>{sfx(400,.06);document.getElementById(id).style.display='none'},resW=id=>{sfx(600,.06);const w=document.getElementById(id);w.style.display='flex';w.style.zIndex=++z},maxW=id=>{sfx(700,.06);document.getElementById(id).classList.toggle('max')},clsW=id=>{sfx(500,.1,'triangle',220);const w=document.getElementById(id);if(w?.dataset.app==='mus')stopMusic();clearInterval(window['st_'+id]);w?.remove();document.getElementById('tk'+id)?.remove();refreshTMs()};
