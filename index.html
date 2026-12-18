@@ -12,7 +12,8 @@
   #desk{flex:1;position:relative;overflow:hidden}
   #grid-hl{position:absolute;width:76px;height:76px;background:#fff4;border:1px dashed #fffc;border-radius:4px;pointer-events:none;display:none;z-index:5;transition:left .06s,top .06s}
   .icon{position:absolute;width:76px;height:76px;text-align:center;color:#fff;cursor:pointer;text-shadow:1px 1px 2px #000;padding:4px;border:1px solid transparent;transition:left .1s,top .1s;z-index:10}
-  .icon:hover,.icon.sel{background:#00008059;border:1px dotted #fff}#sel-box{position:absolute;background:rgba(0,120,215,0.28);border:1px solid #3399ff;pointer-events:none;display:none;z-index:20}
+    .icon:hover,.icon.sel{background:#00008059;border:1px dotted #fff}#sel-box{position:absolute;background:rgba(0,120,215,0.28);border:1px solid #3399ff;pointer-events:none;display:none;z-index:20}.icon div{font-size:30px;pointer-events:none}.icon span{pointer-events:none;word-break:break-word;display:block;margin-top:2px;font-size:12px}
+
   .win{position:absolute;background:var(--win-bg);color:var(--txt);border:2px solid;border-color:var(--b-light) var(--b-dark) var(--b-dark) var(--b-light);box-shadow:2px 2px 6px #0007;display:flex;flex-direction:column;min-width:290px;min-height:210px;resize:both;overflow:hidden;container-type:size}
   .win.max{left:0!important;top:0!important;width:100%!important;height:100%!important;resize:none}
   .bar{background:linear-gradient(90deg,var(--bar1),var(--bar2));color:#fff;padding:3px 6px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;cursor:move;flex-shrink:0}
@@ -234,8 +235,8 @@ setInterval(()=>{const tm=new Date().toTimeString().slice(0,5);clk.innerText=tm;
 const tog=()=>menu.style.display=menu.style.display==='flex'?'none':'flex';
 function sfx(f,d,t='square',s=0,dl=0){if(!soundOn)return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();const tm=ac.currentTime+dl,o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,tm);if(s)o.frequency.exponentialRampToValueAtTime(s,tm+d);g.gain.setValueAtTime(.07,tm);g.gain.exponentialRampToValueAtTime(.001,tm+d);o.connect(g);g.connect(ac.destination);o.start(tm);o.stop(tm+d)}
 const err=()=>sfx(140,.35,'sawtooth',90),chord=()=>[[261,0],[329,.12],[392,.24],[523,.36]].forEach(([f,d])=>sfx(f,.5,'triangle',0,d));
-function runBsod(){err();clearInterval(bsodTimer);let pct=0;document.getElementById('bsod-pct').innerText=0;document.getElementById('bsod').style.display='flex';bsodTimer=setInterval(()=>{pct+=Math.floor(Math.random()*6)+3;if(pct>=100){document.getElementById('bsod-pct').innerText=100;clearInterval(bsodTimer);setTimeout(()=>{document.getElementById('bsod').style.display='none';pwr(1)},1200)}else document.getElementById('bsod-pct').innerText=pct},750)}
-function pwr(m){document.getElementById('boot').style.display='flex';pbtn.style.display='none';if(m===0){sfx(523,.2,'triangle',261);btxt.innerText='Завершение работы IGOS...';setTimeout(()=>{btxt.innerText='Теперь питание можно отключить.';pbtn.style.display='flex'},1000)}else if(m===2){sfx(480,.15,'triangle',300);let p=0;btxt.innerText='Перезагрузка IGOS... 0%';const iv=setInterval(()=>{p+=25;btxt.innerText=`Перезагрузка IGOS... ${p}%`;if(p>=100){clearInterval(iv);document.querySelectorAll('.win').forEach(w=>w.remove());tasks.innerHTML='';setTimeout(()=>pwr(1),400)}},300)}else{chord();btxt.innerText='IGOS BIOS v3.0... Проверка памяти: 640K OK\nЗагрузка ядра...';setTimeout(()=>{document.getElementById('boot').style.display='none';lockOS()},1300)}}
+function runBsod(){stopMusic();err();clearInterval(bsodTimer);let pct=0;document.getElementById('bsod-pct').innerText=0;document.getElementById('bsod').style.display='flex';bsodTimer=setInterval(()=>{pct+=Math.floor(Math.random()*6)+3;if(pct>=100){document.getElementById('bsod-pct').innerText=100;clearInterval(bsodTimer);setTimeout(()=>{document.getElementById('bsod').style.display='none';pwr(1)},1200)}else document.getElementById('bsod-pct').innerText=pct},750)}
+function pwr(m){stopMusic();document.getElementById('boot').style.display='flex';pbtn.style.display='none';if(m===0){sfx(523,.2,'triangle',261);btxt.innerText='Завершение работы IGOS...';setTimeout(()=>{btxt.innerText='Теперь питание можно отключить.';pbtn.style.display='flex'},1000)}else if(m===2){sfx(480,.15,'triangle',300);let p=0;btxt.innerText='Перезагрузка IGOS... 0%';const iv=setInterval(()=>{p+=25;btxt.innerText=`Перезагрузка IGOS... ${p}%`;if(p>=100){clearInterval(iv);document.querySelectorAll('.win').forEach(w=>w.remove());tasks.innerHTML='';setTimeout(()=>pwr(1),400)}},300)}else{chord();btxt.innerText='IGOS BIOS v3.0... Проверка памяти: 640K OK\nЗагрузка ядра...';setTimeout(()=>{document.getElementById('boot').style.display='none';lockOS()},1300)}}
 function renderExp(){
   const f=Object.keys(fs).map(k=>`<div class="f-item" ondblclick="app('note','${k}')"><div style="font-size:24px">📄</div>${k}</div>`).join('');
   const g=[installed.mine?`<div class="f-item" ondblclick="app('mine')"><div style="font-size:24px">💣</div>sapper.exe</div>`:'',installed.snake?`<div class="f-item" ondblclick="app('snake')"><div style="font-size:24px">🐍</div>snake.exe</div>`:'',installed.pacman?`<div class="f-item" ondblclick="app('pacman')"><div style="font-size:24px">🟡</div>pacman.exe</div>`:''].join('');
@@ -342,10 +343,21 @@ const refreshTMs=()=>document.querySelectorAll('[id^="tmw"]').forEach(el=>render
 function killSys(i){if(sysProcs[i].crit){err();osDialog({title:'IGOS Kernel',msg:`⚠️ Отказано! Завершение ${sysProcs[i].name} вызовет сбой ядра.`,cb:()=>runBsod()})}else{err();osDialog({title:'Защита IGOS',msg:`Процесс ${sysProcs[i].name} перезапущен службой защиты.`})}}
 
 function playTrack(idx){
-  clearInterval(curMusic);const tracks=[[261,329,392,523,392,329],[440,494,523,587,659,523],[330,392,440,392,330,294]];
-  let step=0;curMusic=setInterval(()=>{const nts=tracks[idx];sfx(nts[step%nts.length],.16,'triangle');step++},240);
+  stopMusic();
+  const tracks=[,
+ ,
+    [523,1046,784,659,1046,784,659,0,554,1108,830,698,1108,830,698,0,523,1046,784,659,1046,784,659,0,659,698,740,0,740,784,830,0,830,880,932,0,1046,0,784,0,659,523,587,659,698,0,587,0,523,659,784,1046,987,784,659,523,587,698,880,1046,987,784,587,0,659,784,1046,1318,1174,1046,987,784,880,1046,1174,987,1046,0,784,0,523,0,659,0,784,0,1046,0,784,659,587,493,523,0,0,0]
+  ];
+  const waves=['triangle','sawtooth','square'];
+  let step=0;
+  curMusic=setInterval(()=>{
+    const nts=tracks[idx],f=nts[step%nts.length];
+    if(f>0)sfx(f,.22,waves[idx]);
+    step++;
+  },320);
 }
 const stopMusic=()=>{clearInterval(curMusic);curMusic=null};
+
 function app(t,arg=''){
   if((t==='mine'||t==='snake'||t==='pacman')&&!installed[t]){err();return app('store')}
   sfx(440,.12,'triangle',880);const id='w'+(++n),w=document.createElement('div');
