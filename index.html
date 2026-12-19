@@ -58,13 +58,11 @@
   #cal-pop{position:fixed;right:6px;bottom:32px;width:230px;background:var(--bg);color:var(--txt);border:2px solid;border-color:var(--b-light) var(--b-dark) var(--b-dark) var(--b-light);padding:8px;display:none;z-index:10001;box-shadow:2px 2px 6px #0007}
   .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px;margin-top:4px}.cal-g div{padding:2px}.cal-now{background:var(--bar1);color:#fff;font-weight:bold}
   .bios-box{width:100%;max-width:680px;border:3px double #aaa;padding:18px;text-align:left;background:#000080;color:#fff;font-family:'Courier New',monospace;box-shadow:8px 8px 0 #000}
-  .lock-retro{background-color:#004e98;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px}
-  #show-desk{width:8px;height:100%;margin-left:6px;border-left:2px solid var(--b-dark);cursor:pointer;background:var(--bg)}#show-desk:hover{background:var(--bar2)}
-  #clk{cursor:pointer;padding:2px 6px;border:1px inset var(--b-dark);font-family:monospace;font-weight:bold}
-  #cal-pop{position:fixed;right:6px;bottom:32px;width:230px;background:var(--bg);color:var(--txt);border:2px solid;border-color:var(--b-light) var(--b-dark) var(--b-dark) var(--b-light);padding:8px;display:none;z-index:10001;box-shadow:2px 2px 6px #0007}
-  .cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:11px;margin-top:4px}.cal-g div{padding:2px}.cal-now{background:var(--bar1);color:#fff;font-weight:bold}
-  .bios-box{width:100%;max-width:680px;border:3px double #aaa;padding:18px;text-align:left;background:#000080;color:#fff;font-family:'Courier New',monospace;box-shadow:8px 8px 0 #000}
-  .lock-retro{background-color:#004e98;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:24px 24px}
+    .lock-w11{background:linear-gradient(160deg,#0b2545 0%,#134074 52%,#1d4e89 100%);color:#fff;overflow:hidden;font-family:'Segoe UI',Tahoma,sans-serif}
+  #lk-curtain{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:11vh;transition:transform .38s cubic-bezier(.22,1,.36,1),opacity .35s;z-index:2;cursor:grab;background:inherit}
+  #lk-curtain.up{transform:translateY(-100%);opacity:0;pointer-events:none}
+  #lk-login{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;backdrop-filter:blur(14px);background:rgba(8,20,40,.45);z-index:1}
+  .w11-btn{padding:8px 26px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:6px;font-weight:bold;cursor:pointer;transition:background .15s}.w11-btn:hover{background:rgba(255,255,255,.3)}
 
 </style>
 </head>
@@ -84,10 +82,10 @@ let mails=[
 let z=10,n=0,ac,bsodTimer,folderCnt=0,bunkerUnlocked=false,soundOn=true,curTheme='light',omegaActive=false,curWp='#008080',defenderOn=true,curMusic=null;
 let user={setupDone:false,lang:'ru',layout:'IG-Qwerty',name:'IlGames',pass:'',avatar:'😎'};
 const installed={mine:false,snake:false,pacman:false},viruses=[];
-const banWords=['бля','сука','хуй','пизд','еба','ебл','мудак','дебил','даун','лох','чмо','пидор','pidor','fuck','shit','bitch'];
+const banWords=['бля','сука','хуй','нах','пизд','еба','ебл','мудак','дебил','даун','лох','чмо','пидор','pidor','fuck','shit','bitch'];
 let fs={'readme.txt':'Добро пожаловать в IGOS v3.0!\nЗащита IG Defender активна.','secret.txt':'Пароль от бункера (bunker.il): 4815162342','system.ini':'[boot]\nshell=igos.exe\nver=3.0'};
 let folders={},trash=[],forumPosts=['<b>Admin_IlGames:</b> Добро пожаловать на форум IlNet!','<b>xX_Hacker_Xx:</b> Ребята, нашёл рабочий чит на 1000 очков в Змейке: free-igcoins.il'];
-const blissWp='radial-gradient(ellipse at 25% 22%,#fff9 0%,#fff0 28%),radial-gradient(ellipse at 72% 18%,#fff8 0%,#fff0 24%),radial-gradient(ellipse 140% 55% at 50% 108%,#3c8d2f 0%,#63b848 52%,transparent 53%),linear-gradient(180deg,#3a8ee6 0%,#8ec5fc 60%)';
+const blissWp='radial-gradient(ellipse 18% 9% at 62% 39%,#fff 0%,#fffc 55%,#fff0 100%),radial-gradient(ellipse 22% 11% at 78% 36%,#fff 0%,#fffb 50%,#fff0 100%),radial-gradient(ellipse 16% 6% at 46% 35%,#fffd 0%,#fff0 100%),radial-gradient(ellipse 26% 5% at 38% 16%,#fff7 0%,#fff0 100%),radial-gradient(ellipse 14% 4% at 15% 29%,#fffb 0%,#fff0 100%),linear-gradient(180deg,transparent 74%,#2d5714 75%,#3f701b 100%),radial-gradient(ellipse 135% 58% at 24% 88%,#6ab023 0%,#539618 46%,#3d7510 53%,transparent 54%),linear-gradient(180deg,#1a5bc4 0%,#3c84e8 34%,#7db9fa 62%)';
 const bgProcs=[{id:'bg1',name:'IlNet_Setup.exe',desc:'Служба сети IlNet',on:true},{id:'bg2',name:'IGDefender_Svc.exe',desc:'Монитор безопасности',on:true},{id:'bg3',name:'AudioSynth.dll',desc:'Звуковой движок',on:true},{id:'bg4',name:'StateSync.exe',desc:'Сохранение в localStorage',on:true}];
 const sysProcs=[{id:'sys1',name:'IGOS_Kernel.sys',desc:'Основное ядро IGOS',crit:true},{id:'sys2',name:'systemRebootHelper.exe',desc:'Модуль питания и перезагрузки',crit:false},{id:'sys3',name:'GridManager.exe',desc:'Сетка рабочего стола',crit:false},{id:'sys4',name:'BSoD_Watchdog.sys',desc:'Монитор критических сбоев',crit:true}];
 
@@ -112,9 +110,11 @@ let deskItems=[
   {id:'ic-mus',icon:'🎵',tk:'mus',act:"app('mus')",gx:2,gy:1}
 ];
 
-function saveOS(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({user,fs,folders,trash,deskItems,installed,forumPosts,bunkerUnlocked,soundOn,curTheme,omegaActive,curWp,folderCnt,defenderOn,viruses}))}catch(e){}}
-function loadOS(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d)return;({user=user,fs=fs,folders=folders,trash=trash,deskItems=deskItems,forumPosts=forumPosts,bunkerUnlocked=bunkerUnlocked,soundOn=soundOn,curTheme=curTheme,omegaActive=omegaActive,curWp=curWp,folderCnt=folderCnt,defenderOn=defenderOn}=d);if(d.installed)Object.assign(installed,d.installed);if(d.viruses)viruses.push(...d.viruses)}catch(e){}}
+function saveOS(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({user,fs,folders,trash,deskItems,installed,forumPosts,bunkerUnlocked,soundOn,curTheme,omegaActive,curWp,folderCnt,defenderOn,viruses,coins,bestScores,achievements,unlockedItems,cpuClock,bootColor,mails,fileTrash}))}catch(e){}}
+function loadOS(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d)return;({user=user,fs=fs,folders=folders,trash=trash,deskItems=deskItems,forumPosts=forumPosts,bunkerUnlocked=bunkerUnlocked,soundOn=soundOn,curTheme=curTheme,omegaActive=omegaActive,curWp=curWp,folderCnt=folderCnt,defenderOn=defenderOn,coins=coins,bestScores=bestScores,achievements=achievements,cpuClock=cpuClock,bootColor=bootColor,mails=mails,fileTrash=fileTrash}=d);if(d.installed)Object.assign(installed,d.installed);if(d.unlockedItems)Object.assign(unlockedItems,d.unlockedItems);if(d.viruses)viruses.push(...d.viruses)}catch(e){}}
 loadOS();
+const ACH_LIST={artist:'🎨 Художник: сохранил рисунок в Paint',hacker:'☢️ Хакер: взломал секретный бункер',survivor:'🛡️ Выживший: обезвредил вирус в Defender',gamer:'🏆 Чемпион: набрал 100+ очков в игре',rich:'💰 Магнат: накопил 200 IG-Coins'};
+function unlockAch(k){if(achievements.includes(k))return;achievements.push(k);coins+=25;saveOS();toast('🏅 Достижение (+25 IG-Coins)!',ACH_LIST[k]||k,'ok')}
 
 function toast(title,msg,type=''){
   sfx(type==='warn'?220:780,.09,'triangle',type==='warn'?150:1050);
@@ -152,16 +152,18 @@ overlays.innerHTML=`
     <div class="pbar"><div class="pfill" id="ob-fl"></div></div><b id="ob-pc">0%</b>
   </div>
 </div>
-<div id="lock" class="fs-ov lock-retro" style="color:#fff;text-align:center">
-  <div style="background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #808080 #808080 #fff;padding:4px;width:300px;box-shadow:4px 4px 0 #0008">
-    <div style="background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:3px 6px;font-weight:bold;display:flex;justify-content:space-between;margin-bottom:12px"><span>🔐 Вход в IGOS v3.1</span><span id="lk-tm" style="font-family:monospace"></span></div>
-    <div style="font-size:42px;margin-bottom:6px" id="lk-av">😎</div>
-    <div id="lk-nm" style="font-size:16px;font-weight:bold;margin-bottom:10px">IlGames</div>
-    <div style="padding:0 16px 14px">
-      <input id="lk-pw" type="password" placeholder="Пароль..." style="width:100%;padding:6px;margin-bottom:8px;background:#fff;color:#000;border:2px inset #808080" onkeydown="if(event.key==='Enter')unlockOS()">
-      <button class="os-btn" style="width:100%;padding:6px" onclick="unlockOS()">ОК — Войти в систему</button>
-      <div id="lk-er" style="color:#c00;font-size:12px;margin-top:6px;min-height:14px;font-weight:bold"></div>
-    </div>
+<div id="lock" class="fs-ov lock-w11">
+  <div id="lk-curtain" onmousedown="lkSwipeStart(event)">
+    <div id="lk-tm" style="font-size:78px;font-weight:300;line-height:1;letter-spacing:-2px"></div>
+    <div id="lk-dt" style="font-size:19px;margin-top:10px;opacity:.92"></div>
+    <div style="margin-top:auto;margin-bottom:28px;font-size:13px;opacity:.75">⬆️ Смахните вверх или нажмите любую клавишу</div>
+  </div>
+  <div id="lk-login">
+    <div class="av-big" id="lk-av" style="width:92px;height:92px;font-size:46px;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.4)">😎</div>
+    <div id="lk-nm" style="font-size:24px;font-weight:600;margin-bottom:14px">IlGames</div>
+    <input id="lk-pw" type="password" placeholder="Пароль" style="width:220px;padding:8px 12px;border-radius:6px;text-align:center;margin-bottom:10px;background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.35)" onkeydown="if(event.key==='Enter')unlockOS()">
+    <button id="lk-btn" class="w11-btn" onclick="unlockOS()">Войти</button>
+    <div id="lk-er" style="color:#fca5a5;font-size:13px;margin-top:8px;min-height:18px"></div>
   </div>
 </div>
 <div id="dlg-ov" class="fs-ov" style="background:#0007;z-index:95000"><div class="win" style="position:relative;width:310px;min-height:130px;resize:none"><div class="bar"><span id="dlg-t">IGOS</span><button onclick="closeDlg()">✕</button></div><div class="body" style="justify-content:space-between;gap:10px"><div id="dlg-m" style="user-select:text;line-height:1.4"></div><input id="dlg-in" style="display:none;padding:4px 6px;width:100%" onkeydown="if(event.key==='Enter')dlgOk()"><div id="dlg-btns" style="display:flex;justify-content:flex-end;gap:6px"></div></div></div></div>
@@ -181,12 +183,41 @@ function runOobe(){
   let p=0;sfx(520,.1,'triangle',780);
   const iv=setInterval(()=>{p+=2;document.getElementById('ob-fl').style.width=p+'%';document.getElementById('ob-pc').innerText=p+'%';document.getElementById('ob-st').innerText=steps[Math.min(5,Math.floor(p/17))];if(p>=100){clearInterval(iv);user.setupDone=true;saveOS();setTimeout(()=>{document.getElementById('oobe').style.display='none';renderMenu();renderDesk();lockOS()},400)}},240);
 }
-function syncClock(){const tm=new Date().toTimeString().slice(0,5);if(window.clk)clk.innerText=tm;const lt=document.getElementById('lk-tm');if(lt)lt.innerText=tm;if(alarmTime&&alarmTime===tm){alarmTime='';chord();toast('⏰ Будильник IGOS',`Время ${tm}!`,'warn')}}
-function lockOS(){syncClock();document.getElementById('lk-av').innerText=user.avatar;document.getElementById('lk-nm').innerText=user.name;document.getElementById('lk-pw').value='';document.getElementById('lk-er').innerText='';document.getElementById('lk-pw').style.display=user.pass?'block':'none';document.getElementById('lock').style.display='flex'}
+function syncClock(){
+  const now=new Date(),tm=now.toTimeString().slice(0,5);
+  if(window.clk)clk.innerText=tm;
+  const lt=document.getElementById('lk-tm'),ld=document.getElementById('lk-dt');
+  if(lt)lt.innerText=tm;
+  if(ld){const s=now.toLocaleDateString(user.lang==='ru'?'ru-RU':'en-US',{weekday:'long',day:'numeric',month:'long'});ld.innerText=s[0].toUpperCase()+s.slice(1)}
+  if(alarmTime&&alarmTime===tm){alarmTime='';chord();toast('⏰ Будильник IGOS',`Время ${tm}!`,'warn')}
+}
+function liftCurtain(){
+  const c=document.getElementById('lk-curtain');if(!c||c.classList.contains('up'))return;
+  c.classList.add('up');sfx(620,.05);
+  setTimeout(()=>{if(user.pass)document.getElementById('lk-pw').focus();else document.getElementById('lk-btn').focus()},120);
+}
+function lkSwipeStart(e){
+  const c=document.getElementById('lk-curtain'),sy=e.clientY;
+  c.style.transition='none';
+  document.onmousemove=ev=>{const dy=Math.min(0,ev.clientY-sy);c.style.transform=`translateY(${dy}px)`};
+  document.onmouseup=ev=>{
+    document.onmousemove=null;document.onmouseup=null;c.style.transition='';
+    if(sy-ev.clientY>60)liftCurtain();else c.style.transform='';
+  };
+}
+function lockOS(){
+  syncClock();const c=document.getElementById('lk-curtain');
+  if(c){c.classList.remove('up');c.style.transform=''}
+  document.getElementById('lk-av').innerText=user.avatar;document.getElementById('lk-nm').innerText=user.name;
+  document.getElementById('lk-pw').value='';document.getElementById('lk-er').innerText='';
+  document.getElementById('lk-pw').style.display=user.pass?'block':'none';
+  document.getElementById('lock').style.display='flex';
+}
 function unlockOS(){if(user.pass&&document.getElementById('lk-pw').value!==user.pass){err();document.getElementById('lk-er').innerText=user.lang==='ru'?'Неверный пароль!':'Wrong password!';return}document.getElementById('lock').style.display='none';chord();toast('IGOS v3.0',user.lang==='ru'?`Добро пожаловать, ${user.name}!`:`Welcome back, ${user.name}!`,'ok')}
 
 function renderMenu(){
-  const m=[['net','🌐',tr('net')],['store','🛍️',tr('store')],['exp','📁',tr('exp')],['note','📝',tr('note')],['calc','🧮',tr('calc')],['term','💻',tr('term')],['paint','🎨',tr('paint')],['tm','📊',tr('tm')],['def','🛡️',tr('def')],['mus','🎵',tr('mus')]];
+  const unread=mails.filter(x=>!x.read).length;
+  const m=[['net','🌐',tr('net')],['mail','✉️',`IG Mail${unread?` (${unread})`:''}`],['store','🛍️',tr('store')],['exp','📁',tr('exp')],['note','📝',tr('note')],['hex','🧬','Hex-редактор'],['calc','🧮',tr('calc')],['term','💻',tr('term')],['paint','🎨',tr('paint')],['tm','📊',tr('tm')],['def','🛡️',tr('def')],['mus','🎵',tr('mus')]];
   if(installed.mine)m.push(['mine','💣','Сапёр']);if(installed.snake)m.push(['snake','🐍','Змейка']);if(installed.pacman)m.push(['pacman','🟡','Pac-Man']);
   menu.innerHTML=m.map(x=>`<div onclick="app('${x[0]}');tog()">${x[1]} ${x[2]}</div>`).join('')+`<hr style="width:90%;margin:2px auto"><div onclick="app('set');tog()">⚙️ ${tr('set')}</div><div onclick="lockOS();tog()">🔒 ${tr('lock')}</div><div onclick="pwr(2);tog()">🔄 ${tr('reb')}</div><div onclick="pwr(0);tog()">🔌 ${tr('off')}</div>`;
 }
@@ -215,6 +246,8 @@ desk.onmousedown=e=>{
 function dragIcon(e,id){
   if(e.button!==0)return;
   const el=document.getElementById(id),it=deskItems.find(x=>x.id===id),hl=document.getElementById('grid-hl'),sx0=e.clientX,sy0=e.clientY,sx=e.clientX-el.offsetLeft,sy=e.clientY-el.offsetTop;
+  if(!el.classList.contains('sel')){document.querySelectorAll('.icon.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel')}
+  const selIds=[...document.querySelectorAll('.icon.sel')].map(x=>x.id);
   let moved=false,ngx=it.gx,ngy=it.gy;
   document.onmousemove=ev=>{
     if(!moved&&Math.hypot(ev.clientX-sx0,ev.clientY-sy0)<5)return;
@@ -222,45 +255,49 @@ function dragIcon(e,id){
     el.style.left=Math.max(0,Math.min(desk.clientWidth-76,ev.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(desk.clientHeight-76,ev.clientY-sy))+'px';
     ngx=Math.max(0,Math.min(Math.floor((desk.clientWidth-20)/GRID)-1,Math.round((el.offsetLeft-12)/GRID)));
     ngy=Math.max(0,Math.min(Math.floor((desk.clientHeight-20)/GRID)-1,Math.round((el.offsetTop-12)/GRID)));
-    const t=deskItems.find(x=>x.id!==id&&x.gx===ngx&&x.gy===ngy);
+    const t=deskItems.find(x=>!selIds.includes(x.id)&&x.gx===ngx&&x.gy===ngy);
     hl.style.display='block';hl.style.left=(12+ngx*GRID)+'px';hl.style.top=(12+ngy*GRID)+'px';
-    hl.style.background=t?((t.id==='ic-bin'||t.id.startsWith('fld-'))&&!it.fixed?'rgba(0,255,100,.35)':'rgba(255,255,255,.15)'):'rgba(255,255,255,.28)';
+    hl.style.background=t?((t.id==='ic-bin'||t.id.startsWith('fld-'))?'rgba(0,255,100,.35)':'rgba(255,255,255,.15)'):'rgba(255,255,255,.28)';
   };
   document.onmouseup=()=>{
     document.onmousemove=null;document.onmouseup=null;hl.style.display='none';if(!moved)return;
     el.style.transition='left .1s,top .1s';el.style.zIndex='';
-    const t=deskItems.find(x=>x.id!==id&&x.gx===ngx&&x.gy===ngy);
-    if(t){if(t.id==='ic-bin'&&!it.fixed)return toTrash(id);if(t.id.startsWith('fld-')&&!it.fixed)return moveToFolder(id,t.id);}
-    else if(ngx!==it.gx||ngy!==it.gy){it.gx=ngx;it.gy=ngy;sfx(600,.03);saveOS();}
+    const t=deskItems.find(x=>!selIds.includes(x.id)&&x.gx===ngx&&x.gy===ngy);
+    if(t){
+      if(t.id==='ic-bin'){selIds.forEach(sid=>toTrash(sid));return}
+      if(t.id.startsWith('fld-')){selIds.forEach(sid=>moveToFolder(sid,t.id));return}
+    }else if(ngx!==it.gx||ngy!==it.gy){
+      const dx=ngx-it.gx,dy=ngy-it.gy;
+      selIds.forEach(sid=>{const s=deskItems.find(x=>x.id===sid);if(s){s.gx=Math.max(0,Math.min(14,s.gx+dx));s.gy=Math.max(0,Math.min(7,s.gy+dy))}});
+      sfx(600,.03);saveOS();
+    }
     renderDesk();
   };
 }
 function moveToFolder(itemId,fldId){const i=deskItems.findIndex(x=>x.id===itemId);if(i<0||deskItems[i].fixed)return;folders[fldId].items.push(deskItems.splice(i,1)[0]);sfx(750,.06);renderDesk();refreshFolders();saveOS()}
+function takeFromFolder(fldId,idx){const it=folders[fldId]?.items.splice(idx,1)[0];if(!it)return;const p=freeSlot();it.gx=p.gx;it.gy=p.gy;deskItems.push(it);sfx(650,.06);renderDesk();refreshFolders();saveOS()}
+function renameDeskItem(id){const it=deskItems.find(x=>x.id===id);if(!it)return;osDialog({title:'Переименовать',msg:'Новое имя:',input:true,def:itName(it),cb:v=>{if(!v.trim())return;delete it.tk;it.name=v.trim();renderDesk();saveOS()}})}
+function renameFsFile(oldK){osDialog({title:'Переименовать файл',msg:'Новое имя:',input:true,def:oldK,cb:v=>{const nk=v.trim();if(!nk||nk===oldK||fs[nk])return;fs[nk]=fs[oldK];delete fs[oldK];refreshExps();saveOS()}})}
+function delFsFile(k){fileTrash[k]=fs[k];delete fs[k];sfx(350,.08,'triangle',180);refreshExps();refreshBins();saveOS()}
+function restoreFsFile(k){fs[k]=fileTrash[k];delete fileTrash[k];sfx(650,.08,'triangle',900);refreshExps();refreshBins();saveOS()}
 function freeSlot(){for(let gx=0;gx<15;gx++)for(let gy=0;gy<8;gy++)if(!deskItems.some(x=>x.gx===gx&&x.gy===gy))return{gx,gy};return{gx:3,gy:0}}
 function openCtx(e){
   e.preventDefault();sfx(650,.03);const ic=e.target.closest('.icon');
-  if(ic){const it=deskItems.find(x=>x.id===ic.id);ctx.innerHTML=it.id==='ic-bin'?`<div onclick="app('bin')">${tr('openBin')}</div><div onclick="emptyBin()">${tr('emptyBin')}</div>`:`<div onclick="${it.act}">${tr('open')}</div>${it.fixed?'':`<div onclick="toTrash('${it.id}')">${tr('del')}</div>`}`}
-  else{const gx=Math.max(0,Math.round((e.clientX-12)/GRID)),gy=Math.max(0,Math.round((e.clientY-12)/GRID));ctx.innerHTML=`<div onclick="newFolder(${gx},${gy})">${tr('newFld')}</div><div onclick="app('note')">${tr('newDoc')}</div><div onclick="app('set','wp')">${tr('wp')}</div><div onclick="app('set','theme')">${tr('pers')}</div>`}
+  if(ic){
+    const it=deskItems.find(x=>x.id===ic.id),sel=[...document.querySelectorAll('.icon.sel')].map(x=>x.id);
+    if(sel.length>1&&sel.includes(ic.id)){ctx.innerHTML=`<div onclick="['${sel.join("','")}'].forEach(toTrash)">🗑️ Удалить выбранные (${sel.length})</div>`}
+    else ctx.innerHTML=it.id==='ic-bin'?`<div onclick="app('bin')">${tr('openBin')}</div><div onclick="emptyBin()">${tr('emptyBin')}</div>`:`<div onclick="${it.act}">${tr('open')}</div><div onclick="renameDeskItem('${it.id}')">✏️ Переименовать</div>${it.fixed?'':`<div onclick="toTrash('${it.id}')">${tr('del')}</div>`}`;
+  }else{const gx=Math.max(0,Math.round((e.clientX-12)/GRID)),gy=Math.max(0,Math.round((e.clientY-12)/GRID));ctx.innerHTML=`<div onclick="newFolder(${gx},${gy})">${tr('newFld')}</div><div onclick="app('note')">${tr('newDoc')}</div><div onclick="app('set','wp')">${tr('wp')}</div><div onclick="app('set','theme')">${tr('pers')}</div>`}
   ctx.style.left=Math.min(e.clientX,innerWidth-210)+'px';ctx.style.top=Math.min(e.clientY,innerHeight-140)+'px';ctx.style.display='flex';
 }
 function newFolder(gx,gy){osDialog({title:tr('newFld'),msg:user.lang==='ru'?'Введите имя папки:':'Folder name:',input:true,def:(user.lang==='ru'?'Папка ':'Folder ')+(++folderCnt),cb:nm=>{if(!nm.trim())return;const pos=deskItems.some(x=>x.gx===gx&&x.gy===gy)?freeSlot():{gx,gy},fid='fld-'+Date.now();folders[fid]={name:nm.trim(),items:[]};deskItems.push({id:fid,icon:'📁',name:nm.trim(),act:`app('fld','${fid}')`,gx:pos.gx,gy:pos.gy});sfx(750,.06);renderDesk();saveOS()}})}
 function toTrash(id){const i=deskItems.findIndex(x=>x.id===id);if(i<0||deskItems[i].fixed)return;trash.push(deskItems.splice(i,1)[0]);sfx(350,.08,'triangle',180);renderDesk();refreshBins();saveOS()}
-function restoreItem(i){
-  const it = trash.splice(i, 1)[0], p = freeSlot();
-  if(!it) return;
-  it.gx = p.gx;
-  it.gy = p.gy;
-  deskItems.push(it);
-  sfx(650,.08,'triangle',900);
-  renderDesk();
-  refreshBins();
-  saveOS();
-}
-function emptyBin(){if(!trash.length)return;trash.length=0;sfx(220,.15,'sawtooth',110);renderDesk();refreshBins();saveOS()}
+function restoreItem(i){const it=trash.splice(i,1)[0],p=freeSlot();if(!it)return;it.gx=p.gx;it.gy=p.gy;deskItems.push(it);sfx(650,.08,'triangle',900);renderDesk();refreshBins();saveOS()}
+function emptyBin(){if(!trash.length&&!Object.keys(fileTrash).length)return;trash.length=0;fileTrash={};sfx(220,.15,'sawtooth',110);renderDesk();refreshBins();saveOS()}
 const refreshBins=()=>document.querySelectorAll('.bin-box').forEach(el=>el.innerHTML=renderBinItems());
-const renderBinItems=()=>trash.length?trash.map((it,i)=>`<div class="f-item" onclick="restoreItem(${i})"><div style="font-size:24px">${it.icon}</div>${itName(it)}</div>`).join(''):'Пусто / Empty';
+const renderBinItems=()=>{const a=trash.map((it,i)=>`<div class="f-item" onclick="restoreItem(${i})"><div style="font-size:24px">${it.icon}</div>${itName(it)}</div>`).join(''),b=Object.keys(fileTrash).map(k=>`<div class="f-item" onclick="restoreFsFile('${k}')"><div style="font-size:24px">${k.endsWith('.png')?'🖼️':'📄'}</div>${k}</div>`).join('');return (a+b)||'Пусто / Empty'};
 const refreshFolders=()=>document.querySelectorAll('.fld-box').forEach(el=>{if(folders[el.dataset.fid])el.innerHTML=renderFolderItems(el.dataset.fid)});
-const renderFolderItems=fid=>folders[fid]?.items.length?folders[fid].items.map(it=>`<div class="f-item" ondblclick="${it.act}"><div style="font-size:24px">${it.icon}</div>${itName(it)}</div>`).join(''):'Папка пуста / Empty';
+const renderFolderItems=fid=>folders[fid]?.items.length?folders[fid].items.map((it,i)=>`<div class="f-item" ondblclick="${it.act}" oncontextmenu="event.preventDefault();event.stopPropagation();takeFromFolder('${fid}',${i})" title="Двойной клик — открыть, ПКМ — на рабочий стол"><div style="font-size:24px">${it.icon}</div>${itName(it)}</div>`).join(''):'Папка пуста / Empty';
 
 function applyTheme(t,skip){curTheme=t;if(t==='omega'){document.body.className='omega';document.body.style.background='radial-gradient(circle,#500 0%,#100 100%)';if(!skip)saveOS();return}document.body.className=(t==='dark'||(t==='sys'&&matchMedia('(prefers-color-scheme:dark)').matches))?'dark':'';if(omegaActive){omegaActive=false;curWp='#008080'}document.body.style.background=curWp;if(!skip)saveOS()}
 applyTheme(curTheme,true);
@@ -281,7 +318,38 @@ const tog=()=>menu.style.display=menu.style.display==='flex'?'none':'flex';
 function sfx(f,d,t='square',s=0,dl=0){if(!soundOn)return;ac=ac||new(window.AudioContext||window.webkitAudioContext)();const tm=ac.currentTime+dl,o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.setValueAtTime(f,tm);if(s)o.frequency.exponentialRampToValueAtTime(s,tm+d);g.gain.setValueAtTime(.07,tm);g.gain.exponentialRampToValueAtTime(.001,tm+d);o.connect(g);g.connect(ac.destination);o.start(tm);o.stop(tm+d)}
 const err=()=>sfx(140,.35,'sawtooth',90),chord=()=>[[261,0],[329,.12],[392,.24],[523,.36]].forEach(([f,d])=>sfx(f,.5,'triangle',0,d));
 function runBsod(){stopMusic();err();clearInterval(bsodTimer);let pct=0;document.getElementById('bsod-pct').innerText=0;document.getElementById('bsod').style.display='flex';bsodTimer=setInterval(()=>{pct+=Math.floor(Math.random()*6)+3;if(pct>=100){document.getElementById('bsod-pct').innerText=100;clearInterval(bsodTimer);setTimeout(()=>{document.getElementById('bsod').style.display='none';pwr(1)},1200)}else document.getElementById('bsod-pct').innerText=pct},750)}
-function pwr(m){stopMusic();document.getElementById('boot').style.display='flex';pbtn.style.display='none';if(m===0){sfx(523,.2,'triangle',261);btxt.innerText='Завершение работы IGOS...';setTimeout(()=>{btxt.innerText='Теперь питание можно отключить.';pbtn.style.display='flex'},1000)}else if(m===2){sfx(480,.15,'triangle',300);let p=0;btxt.innerText='Перезагрузка IGOS... 0%';const iv=setInterval(()=>{p+=25;btxt.innerText=`Перезагрузка IGOS... ${p}%`;if(p>=100){clearInterval(iv);document.querySelectorAll('.win').forEach(w=>w.remove());tasks.innerHTML='';setTimeout(()=>pwr(1),400)}},300)}else{chord();btxt.innerText='IGOS BIOS v3.0... Проверка памяти: 640K OK\nЗагрузка ядра...';setTimeout(()=>{document.getElementById('boot').style.display='none';lockOS()},1300)}}
+let biosOpen=false,bootTimer=null;
+function openBios(){
+  biosOpen=true;clearTimeout(bootTimer);document.getElementById('bios-hint').style.display='none';
+  const ui=document.getElementById('bios-ui');ui.style.display='block';
+  ui.innerHTML=`<h3 style="margin:0 0 10px;border-bottom:1px solid #fff;padding-bottom:4px">CMOS Setup Utility — IGOS BIOS v3.1</h3>
+  <div style="margin:8px 0">Частота IlCore-2D: <select id="bs-cpu" style="background:#000;color:#ff0"><option ${cpuClock==='3.2 GHz'?'selected':''}>3.2 GHz</option><option ${cpuClock==='4.8 GHz (OC)'?'selected':''}>4.8 GHz (OC)</option><option ${cpuClock==='1.6 GHz (Eco)'?'selected':''}>1.6 GHz (Eco)</option></select></div>
+  <div style="margin:8px 0">Цвет POST-экрана: <select id="bs-col" style="background:#000;color:#ff0"><option value="#ccc" ${bootColor==='#ccc'?'selected':''}>Классический белый</option><option value="#0f0" ${bootColor==='#0f0'?'selected':''}>Терминальный зелёный</option><option value="#38bdf8" ${bootColor==='#38bdf8'?'selected':''}>Небесный синий</option></select></div>
+  <div style="margin:8px 0"><button style="background:#a00;color:#fff;border:1px solid #fff;padding:4px 8px;cursor:pointer" onclick="user.pass='';saveOS();alert('Пароль пользователя сброшен!')">Сбросить пароль пользователя</button></div>
+  <hr><button style="background:#fff;color:#000080;font-weight:bold;padding:5px 14px;cursor:pointer" onclick="cpuClock=document.getElementById('bs-cpu').value;bootColor=document.getElementById('bs-col').value;saveOS();biosOpen=false;ui.style.display='none';pwr(1)">F10: Сохранить и выйти</button>`;
+}
+function pwr(m){
+  stopMusic();biosOpen=false;clearTimeout(bootTimer);
+  const bt=document.getElementById('boot'),bh=document.getElementById('bios-hint'),bu=document.getElementById('bios-ui');
+  bt.style.display='flex';bt.style.color=bootColor;pbtn.style.display='none';bu.style.display='none';bh.style.display='none';
+  if(m===0){sfx(523,.2,'triangle',261);btxt.innerText='Завершение работы IGOS v3.1...';setTimeout(()=>{btxt.innerText='Теперь питание можно отключить.';pbtn.style.display='flex'},1000)}
+  else if(m===2){sfx(480,.15,'triangle',300);let p=0;btxt.innerText='Перезагрузка IGOS v3.1... 0%';const iv=setInterval(()=>{p+=25;btxt.innerText=`Перезагрузка IGOS v3.1... ${p}%`;if(p>=100){clearInterval(iv);document.querySelectorAll('.win').forEach(w=>w.remove());tasks.innerHTML='';setTimeout(()=>pwr(1),400)}},300)}
+  else{
+    chord();bh.style.display='block';
+    btxt.innerText=`CPU : IlCore-2D @ ${cpuClock}\nMemory Test : 65536K OK\nDetecting Primary Master ... IGOS Virtual HDD 20GB\nDetecting Primary Slave  ... IlNet Virtual Adapter\n\nBooting IGOS v3.1 Kernel...`;
+    bootTimer=setTimeout(()=>{if(!biosOpen){bt.style.display='none';bh.style.display='none';lockOS()}},1800);
+  }
+}
+setInterval(()=>{
+  if(document.getElementById('lock').style.display==='flex')return;
+  if(viruses.includes('Trojan.IG.WinLocker.exe')){
+    osDialog({title:'☠️ WINLOCKER TROJAN',msg:'Ваш рабочий стол заблокирован вирусом! Запустите сканирование в IG Defender!'});
+  }
+  if(viruses.includes('Omega_Worm.sys')&&deskItems.length>2){
+    const a=deskItems[1],b=deskItems[deskItems.length-1];[a.gx,b.gx]=[b.gx,a.gx];[a.gy,b.gy]=[b.gy,a.gy];renderDesk();
+  }
+},25000);
+
 function renderExp(){
   const f=Object.keys(fs).map(k=>{const isImg=k.toLowerCase().endsWith('.png');return `<div class="f-item" ondblclick="app('${isImg?'img':'note'}','${k}')"><div style="font-size:24px">${isImg?'🖼️':'📄'}</div>${k}</div>`}).join('');
   const g=[installed.mine?`<div class="f-item" ondblclick="app('mine')"><div style="font-size:24px">💣</div>sapper.exe</div>`:'',installed.snake?`<div class="f-item" ondblclick="app('snake')"><div style="font-size:24px">🐍</div>snake.exe</div>`:'',installed.pacman?`<div class="f-item" ondblclick="app('pacman')"><div style="font-size:24px">🟡</div>pacman.exe</div>`:''].join('');
@@ -463,9 +531,58 @@ function installApp(k,id){const b=document.getElementById(`sb-${k}-${id}`);if(!b
 function clc(id,b){const i=document.getElementById('ci'+id);sfx(700,.03);if(b==='C')i.value='';else if(b==='='){try{i.value=Function('return '+i.value)()}catch{err();i.value='Error'}}else i.value+=b}
 const minW=id=>{sfx(400,.06);document.getElementById(id).style.display='none'},resW=id=>{sfx(600,.06);const w=document.getElementById(id);w.style.display='flex';w.style.zIndex=++z},maxW=id=>{sfx(700,.06);document.getElementById(id).classList.toggle('max')},clsW=id=>{sfx(500,.1,'triangle',220);const w=document.getElementById(id);if(w?.dataset.app==='mus')stopMusic();clearInterval(window['st_'+id]);w?.remove();document.getElementById('tk'+id)?.remove();refreshTMs()};
 function drag(e,id){const w=document.getElementById(id);if(e.target.tagName==='BUTTON'||w.classList.contains('max'))return;const sx=e.clientX-w.offsetLeft,sy=e.clientY-w.offsetTop;document.onmousemove=ev=>{w.style.left=ev.pageX-sx+'px';w.style.top=ev.pageY-sy+'px'};document.onmouseup=()=>document.onmousemove=null}
-function cmd(e,id){if(e.key!=='Enter')return;const i=e.target,v=i.value.trim().toLowerCase(),b=document.getElementById('t'+id);i.disabled=true;if(v==='bsod')return runBsod();if(v==='reboot')return pwr(2);if(v==='taskmgr'){app('tm');b.innerHTML+=`<div>Starting Task Manager...</div>`}else if(v==='clear'){sfx(600,.05);b.innerHTML=''}else{const l=[...Object.keys(fs),...(installed.mine?['sapper.exe']:[]),...(installed.snake?['snake.exe']:[]),...(installed.pacman?['pacman.exe']:[])].join(', '),a={help:'help, ver, dir, taskmgr, clear, bsod, reboot',ver:OS_VER,dir:l}[v];a?sfx(800,.05):err();b.innerHTML+=`<div>${a??'Unknown command'}</div>`}b.innerHTML+=`<div>C:\\> <input onkeydown="cmd(event,'${id}')"></div>`;b.lastChild.querySelector('input').focus()}
-function initP(id){const c=document.getElementById('p'+id),ctx=c.getContext('2d');let d=0;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*(c.width/r.width),(e.clientY-r.top)*(c.height/r.height)]};c.onmousedown=e=>{d=1;ctx.beginPath();ctx.moveTo(...pos(e))};c.onmouseup=()=>{d=0;ctx.beginPath()};c.onmousemove=e=>{if(!d)return;ctx.lineWidth=3;ctx.lineCap='round';ctx.strokeStyle=document.getElementById('c'+id).value;ctx.lineTo(...pos(e));ctx.stroke()}}
-const clearP=id=>{const c=document.getElementById('p'+id);c.getContext('2d').clearRect(0,0,c.width,c.height)};
+function cmd(e,id){
+  if(e.key!=='Enter')return;
+  const i=e.target,v=i.value.trim(),vl=v.toLowerCase(),b=document.getElementById('t'+id);i.disabled=true;
+  if(vl==='bsod')return runBsod();
+  if(vl==='reboot')return pwr(2);
+  if(vl==='taskmgr'){app('tm');b.innerHTML+=`<div>Starting Task Manager...</div>`}
+  else if(vl==='clear'){sfx(600,.05);b.innerHTML=''}
+  else if(vl.startsWith('cat ')){const fn=v.slice(4).trim();b.innerHTML+=`<div style="white-space:pre-wrap;color:#9f9">${fs[fn]??'File not found'}</div>`}
+  else if(vl.startsWith('del ')){const fn=v.slice(4).trim();if(fs[fn]){delFsFile(fn);b.innerHTML+=`<div>Moved ${fn} to Recycle Bin</div>`}else b.innerHTML+=`<div>File not found</div>`}
+  else if(vl==='ping'){b.innerHTML+=`<div>Pinging ilgames.os with 32 bytes: Reply time=4ms TTL=64</div>`}
+  else if(vl==='ipconfig'){b.innerHTML+=`<div>IGOS Ethernet Adapter: IPv4 192.168.3.101 | Gateway 192.168.3.1</div>`}
+  else if(vl==='hack'){const code=Math.floor(1000+Math.random()*9000);coins+=15;saveOS();b.innerHTML+=`<div style="color:#ff0">[ACCESS GRANTED] Node #${code} bypassed! +15 IG-Coins</div>`}
+  else{const l=[...Object.keys(fs),...(installed.mine?['sapper.exe']:[]),...(installed.snake?['snake.exe']:[]),...(installed.pacman?['pacman.exe']:[])].join(', '),a={help:'help, ver, dir, cat <file>, del <file>, ping, ipconfig, hack, taskmgr, clear, bsod, reboot',ver:OS_VER,dir:l}[vl];a?sfx(800,.05):err();b.innerHTML+=`<div>${a??'Unknown command'}</div>`}
+  b.innerHTML+=`<div>C:\\> <input onkeydown="cmd(event,'${id}')"></div>`;b.lastChild.querySelector('input').focus();
+}
+function floodFill(ctx,sx,sy,hex){
+  const w=ctx.canvas.width,h=ctx.canvas.height,img=ctx.getImageData(0,0,w,h),d=img.data;
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  const p=(sy*w+sx)*4,sr=d[p],sg=d[p+1],sb=d[p+2];
+  if(sr===r&&sg===g&&sb===b)return;
+  const st=[[sx,sy]],seen=new Uint8Array(w*h);
+  while(st.length){
+    const[x,y]=st.pop(),idx=y*w+x;
+    if(x<0||y<0||x>=w||y>=h||seen[idx])continue;
+    const o=idx*4;
+    if(Math.abs(d[o]-sr)<25&&Math.abs(d[o+1]-sg)<25&&Math.abs(d[o+2]-sb)<25){
+      seen[idx]=1;d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255;
+      st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+    }
+  }
+  ctx.putImageData(img,0,0);
+}
+function initP(id){
+  const c=document.getElementById('p'+id),ctx=c.getContext('2d');
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  let d=0;window['ptool_'+id]='pen';
+  const pos=e=>{const r=c.getBoundingClientRect();return[Math.floor((e.clientX-r.left)*(c.width/r.width)),Math.floor((e.clientY-r.top)*(c.height/r.height))]};
+  c.onmousedown=e=>{
+    const[x,y]=pos(e),col=document.getElementById('c'+id).value;
+    if(window['ptool_'+id]==='fill'){sfx(720,.04);floodFill(ctx,x,y,col);return}
+    d=1;ctx.beginPath();ctx.moveTo(x,y);
+  };
+  c.onmouseup=()=>{d=0;ctx.beginPath()};
+  c.onmousemove=e=>{
+    if(!d)return;const[x,y]=pos(e),sz=Number(document.getElementById('psz'+id)?.value||3);
+    ctx.lineWidth=sz;ctx.lineCap='round';
+    ctx.strokeStyle=window['ptool_'+id]==='eraser'?'#ffffff':document.getElementById('c'+id).value;
+    ctx.lineTo(x,y);ctx.stroke();
+  };
+}
+const clearP=id=>{const c=document.getElementById('p'+id),ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height)};
+function dlRealPng(id){const a=document.createElement('a');a.download=document.getElementById('pn'+id).value||'art.png';a.href=document.getElementById('p'+id).toDataURL('image/png');a.click()}
 function initM(id){
   const g=document.getElementById('m'+id),ov=document.getElementById('mo'+id);
   g.innerHTML='';ov.style.display='none';
@@ -571,6 +688,24 @@ function initPac(id){
   },200);
 }
 
+window.addEventListener('keydown',e=>{
+  if(document.getElementById('boot').style.display==='flex'&&(e.key==='F2'||e.key==='Delete')&&!biosOpen){e.preventDefault();openBios();return}
+  if(document.getElementById('lock').style.display==='flex'){
+    const c=document.getElementById('lk-curtain');
+    if(c&&!c.classList.contains('up')){e.preventDefault();liftCurtain();return}
+    if((e.key===' '||e.key==='Enter')&&document.activeElement.id!=='lk-pw'){e.preventDefault();unlockOS();return}
+  }
+  if(e.key==='Escape'&&document.getElementById('dlg-ov').style.display==='flex')closeDlg();
+  if(e.altKey&&e.key==='F4'){const wins=[...document.querySelectorAll('.win:not([style*="relative"])')];if(wins.length)clsW(wins.sort((a,b)=>b.style.zIndex-a.style.zIndex)[0].id)}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
+    const top=[...document.querySelectorAll('.win:not([style*="relative"])')].sort((a,b)=>b.style.zIndex-a.style.zIndex)[0];
+    if(top?.dataset.app==='note'){e.preventDefault();saveNote(top.id)}
+    if(top?.dataset.app==='paint'){e.preventDefault();savePaint(top.id)}
+  }
+  if(e.key==='Delete'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='TEXTAREA'){
+    document.querySelectorAll('#desk .icon.sel').forEach(el=>toTrash(el.id));
+  }
+});
 if(!user.setupDone)document.getElementById('oobe').style.display='flex';else lockOS();
 </script>
 </body>
