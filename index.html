@@ -144,7 +144,7 @@ overlays.innerHTML=`
     <h2 style="margin:0 0 10px">💿 Установка IGOS v3.1</h2>
     <label>Язык / Language:</label><select id="ob-lang"><option value="ru">Русский (IGOS RU)</option><option value="en">English (IGOS EN)</option></select>
     <label>Раскладка / Layout:</label><select id="ob-lay"><option>IG-Qwerty (Standard)</option><option>Cyber-Cyrillic v3</option><option>Classic-98 Layout</option></select>
-    <label>Никнейм / Username:</label><input id="ob-name" placeholder="Введите имя..." maxlength="16">
+        <label>Никнейм / Username:</label><input id="ob-name" placeholder="Введите имя..." maxlength="16" style="margin-bottom:2px"><div id="ob-err" style="color:#f87171;font-size:11px;min-height:14px;margin-bottom:6px"></div>
     <label>Пароль / Password:</label><input id="ob-pass" type="password" placeholder="Введите надёжный пароль...">
     <button style="width:100%;padding:9px;background:#38bdf8;color:#0f172a;border:none;border-radius:5px;font-weight:bold;cursor:pointer" onclick="runOobe()">⬇️ Установить IGOS v3.0</button>
   </div>
@@ -178,7 +178,10 @@ overlays.innerHTML=`
 </div>`;
 
 function runOobe(){
-  user.lang=document.getElementById('ob-lang').value;user.layout=document.getElementById('ob-lay').value;user.name=(document.getElementById('ob-name').value.trim()||'IlGames');user.pass=document.getElementById('ob-pass').value;
+  const nm=document.getElementById('ob-name').value.trim(),er=document.getElementById('ob-err');
+  if(nm.length<2){err();if(er)er.innerText='Имя может содержать от двух символов!';return}
+  if(er)er.innerText='';
+  user.lang=document.getElementById('ob-lang').value;user.layout=document.getElementById('ob-lay').value;user.name=nm;user.pass=document.getElementById('ob-pass').value;
   document.getElementById('ob-s1').style.display='none';document.getElementById('ob-s2').style.display='block';
   const steps=['Копирование файлов ядра IGOS...','Настройка раскладки '+user.layout+'...','Инициализация IG Defender...','Подключение к IlNet...','Создание профиля '+user.name+'...','Финализация...'];
   let p=0;sfx(520,.1,'triangle',780);
@@ -509,8 +512,21 @@ function togglePauseMus(){
 const stopMusic=()=>{clearInterval(curMusic);curMusic=null;musState.idx=-1;musState.step=0;musState.paused=false;updMusUI()};
 
 function openMail(id,mid){const m=mails.find(x=>x.id===mid);if(!m)return;m.read=true;saveOS();renderMenu();document.getElementById('ml-view-'+id).innerHTML=`<div style="border-bottom:1px solid var(--b-dark);padding-bottom:6px;margin-bottom:6px"><b>From:</b> ${m.from}<br><b>Subject:</b> ${m.subj}</div><div style="white-space:pre-wrap;line-height:1.45">${m.body}</div>`}
-function loadHex(id,fn){const raw=fs[fn]||'';document.getElementById('hx-hex-'+id).innerText=[...raw.slice(0,300)].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0').toUpperCase()).join(' ')||'(empty)';document.getElementById('hx-txt-'+id).value=raw;document.getElementById('hx-fn-'+id).value=fn}
-function saveHex(id){const fn=document.getElementById('hx-fn-'+id).value.trim();if(!fn)return;fs[fn]=document.getElementById('hx-txt-'+id).value;saveOS();refreshExps();loadHex(id,fn);toast('Hex Editor',`${fn} saved!`,'ok')}
+const toHexStr=s=>[...s.slice(0,256)].map(c=>c.charCodeAt(0).toString(16).padStart(2,'0').toUpperCase()).join(' ');
+const fromHexStr=h=>(h.replace(/[^0-9a-fA-F]/g,'').match(/.{1,2}/g)||[]).map(b=>String.fromCharCode(parseInt(b,16))).join('');
+function loadHex(id,fn){
+  const raw=fs[fn]||'',hx=document.getElementById('hx-hex-'+id),tx=document.getElementById('hx-txt-'+id);
+  document.getElementById('hx-fn-'+id).value=fn;
+  if(String(raw).startsWith('data:image/')){
+    const bin=atob(raw.split(',')[1]||'').slice(0,256);
+    hx.value=toHexStr(bin);hx.readOnly=true;
+    tx.value=`[Binary PNG Dump: ${fn} • ~${Math.round(raw.length/1024)} KB]\n`+[...bin].map(c=>c.charCodeAt(0)>=32&&c.charCodeAt(0)<127?c:'.').join('');tx.readOnly=true;
+  }else{
+    hx.readOnly=false;tx.readOnly=false;hx.value=toHexStr(raw);tx.value=raw;
+  }
+}
+function syncHex(id,from){const hx=document.getElementById('hx-hex-'+id),tx=document.getElementById('hx-txt-'+id);if(hx.readOnly)return;if(from==='hex')tx.value=fromHexStr(hx.value);else hx.value=toHexStr(tx.value)}
+function saveHex(id){const fn=document.getElementById('hx-fn-'+id).value.trim();if(!fn||document.getElementById('hx-txt-'+id).readOnly)return;fs[fn]=document.getElementById('hx-txt-'+id).value;saveOS();refreshExps();loadHex(id,fn);toast('Hex Editor',`${fn} saved!`,'ok')}
 function app(t,arg=''){
   if((t==='mine'||t==='snake'||t==='pacman')&&!installed[t]){err();return app('store')}
   sfx(440,.12,'triangle',880);const id='w'+(++n),w=document.createElement('div');
@@ -521,7 +537,7 @@ function app(t,arg=''){
   const cfg={
     def:[tr('def'),`<div id="df${id}" style="flex:1;overflow:auto"></div>`],
     mail:['IG Mail',`<div style="display:flex;flex:1;gap:6px;overflow:hidden"><div style="width:42%;border-right:1px solid var(--b-dark);overflow-y:auto;padding-right:4px">${mails.map(m=>`<div style="padding:5px;border-bottom:1px solid #8884;cursor:pointer;font-size:12px" onclick="openMail('${id}',${m.id})"><b>${m.read?'':'🔵 '}${m.subj}</b><div style="opacity:.7;font-size:11px">${m.from.split('<')[0]}</div></div>`).join('')}</div><div id="ml-view-${id}" style="flex:1;overflow-y:auto;padding:4px;user-select:text">${ru?'Выберите письмо...':'Select a message...'}</div></div>`],
-    hex:[tr('hex'),`<div style="display:flex;gap:4px;margin-bottom:4px"><select id="hx-fn-${id}" onchange="loadHex('${id}',this.value)">${fKeys.map(k=>`<option value="${k}">${k}</option>`).join('')}</select><button class="os-btn" onclick="saveHex('${id}')">${tr('save')}</button></div><div id="hx-hex-${id}" style="height:75px;overflow:auto;background:#111;color:#0f0;font-family:monospace;font-size:11px;padding:4px;margin-bottom:4px;user-select:text"></div><textarea id="hx-txt-${id}" style="flex:1"></textarea>`],
+    hex:[tr('hex'),`<div style="display:flex;gap:4px;margin-bottom:4px"><select id="hx-fn-${id}" onchange="loadHex('${id}',this.value)">${fKeys.map(k=>`<option value="${k}">${k}</option>`).join('')}</select><button class="os-btn" onclick="saveHex('${id}')">${tr('save')}</button></div><textarea id="hx-hex-${id}" oninput="syncHex('${id}','hex')" style="height:75px;flex:none;background:#111;color:#0f0;font-family:monospace;font-size:11px;padding:4px;margin-bottom:4px"></textarea><textarea id="hx-txt-${id}" oninput="syncHex('${id}','txt')" style="flex:1"></textarea>`],
     mus:['IG Music — 8-Bit Synth',`<div style="display:flex;flex-direction:column;justify-content:space-between;flex:1;gap:6px"><div style="display:flex;flex-direction:column;gap:5px"><button class="os-btn" style="padding:5px;text-align:left" onclick="playTrack(0)">▶️ 1. IGOS_Boot_Theme.mp3</button><button class="os-btn" style="padding:5px;text-align:left" onclick="playTrack(1)">▶️ 2. Cyber_Bunker_8Bit.mp3</button><button class="os-btn" style="padding:5px;text-align:left" onclick="playTrack(2)">▶️ 3. Retro_Pac_Arcade.mp3</button></div><div class="mus-ui" style="background:var(--field);border:2px inset var(--b-dark);padding:6px"><div style="display:flex;justify-content:space-between;font-family:monospace;font-size:12px;margin-bottom:4px"><span class="m-nm">${tr('notSel')}</span><span class="m-tm">00:00</span></div><div style="height:8px;background:#222;border:1px inset #888;margin-bottom:6px"><div class="m-bar" style="height:100%;width:0%;background:#1084d0;transition:width .15s"></div></div><div style="display:flex;gap:6px"><button class="os-btn m-pbtn" style="flex:1;padding:4px" onclick="togglePauseMus()" disabled>${tr('pause')}</button><button class="os-btn" style="padding:4px 10px" onclick="stopMusic()">${tr('stop')}</button></div></div></div>`],
     tm:[tr('tm'),`<div id="tm${id}" style="flex:1;overflow:auto"></div>`],
     set:[tr('set'),`<div class="tabs"><button class="tab-b act" id="tb-main-${id}" onclick="setTab('${id}','main')">${tr('tMain')}</button><button class="tab-b" id="tb-acc-${id}" onclick="setTab('${id}','acc')">${tr('tAcc')}</button><button class="tab-b" id="tb-theme-${id}" onclick="setTab('${id}','theme')">${tr('tTheme')}</button><button class="tab-b" id="tb-wp-${id}" onclick="setTab('${id}','wp')">${tr('tWp')}</button><button class="tab-b" id="tb-ach-${id}" onclick="setTab('${id}','ach')">${tr('tAch')}</button><button class="tab-b" id="tb-upd-${id}" onclick="setTab('${id}','upd')">${tr('tUpd')}</button></div><div id="sb${id}" style="flex:1;overflow:auto"></div>`],
@@ -545,7 +561,7 @@ function app(t,arg=''){
 }
 const setWp=bg=>{sfx(650,.05);omegaActive=false;curWp=bg;if(curTheme==='omega')applyTheme('light');else{document.body.style.background=bg;saveOS()}};
 function saveNote(id){let nm=document.getElementById('fn'+id).value.trim()||'note.txt';if(!nm.includes('.'))nm+='.txt';fs[nm]=document.getElementById('nt'+id).value;sfx(850,.08,'triangle',1100);refreshExps();saveOS();toast(tr('note'),`${nm} сохранён`,'ok')}
-function savePaint(id){let nm=document.getElementById('pn'+id).value.trim()||'art.png';if(!nm.toLowerCase().endsWith('.png'))nm+='.png';fs[nm]=document.getElementById('p'+id).toDataURL('image/png');sfx(850,.08,'triangle',1100);refreshExps();saveOS();toast('Paint',`${nm} сохранён в Проводник!`,'ok')}
+function savePaint(id){let nm=document.getElementById('pn'+id).value.trim()||'art.png';if(!nm.toLowerCase().endsWith('.png'))nm+='.png';fs[nm]=document.getElementById('p'+id).toDataURL('image/png');sfx(850,.08,'triangle',1100);refreshExps();unlockAch('artist');saveOS();toast('Paint',`${nm} сохранён в Проводник!`,'ok')}
 function installApp(k,id){const b=document.getElementById(`sb-${k}-${id}`);if(!b||installed[k])return;b.disabled=true;let p=0;sfx(600,.05);const mt={mine:['💣','Сапёр'],snake:['🐍','Змейка'],pacman:['🟡','Pac-Man']}[k],iv=setInterval(()=>{p+=25;b.innerText=`⏳ ${p}%`;sfx(500+p*3,.04);if(p>=100){clearInterval(iv);installed[k]=true;b.innerText='✅ Установлено';renderMenu();const pos=freeSlot();deskItems.push({id:'ic-'+k,icon:mt[0],name:mt[1],act:`app('${k}')`,gx:pos.gx,gy:pos.gy});renderDesk();refreshExps();chord();saveOS();toast('IlStore',`${mt[1]} установлен!`,'ok')}},280)}
 function clc(id,b){const i=document.getElementById('ci'+id);sfx(700,.03);if(b==='C')i.value='';else if(b==='='){try{i.value=Function('return '+i.value)()}catch{err();i.value='Error'}}else i.value+=b}
 const minW=id=>{sfx(400,.06);document.getElementById(id).style.display='none'},resW=id=>{sfx(600,.06);const w=document.getElementById(id);w.style.display='flex';w.style.zIndex=++z},maxW=id=>{sfx(700,.06);document.getElementById(id).classList.toggle('max')},clsW=id=>{sfx(500,.1,'triangle',220);const w=document.getElementById(id);if(w?.dataset.app==='mus')stopMusic();clearInterval(window['st_'+id]);w?.remove();document.getElementById('tk'+id)?.remove();refreshTMs()};
@@ -571,8 +587,8 @@ function cmd(e,id){
   if(vl==='taskmgr'){app('tm');b.innerHTML+=`<div>Starting Task Manager...</div>`}
   else if(vl==='hex'){app('hex');b.innerHTML+=`<div>Starting Hex Editor...</div>`}
   else if(vl==='clear'){sfx(600,.05);b.innerHTML=''}
-  else if(vl.startsWith('cat ')){const fn=v.slice(4).trim();b.innerHTML+=`<div style="white-space:pre-wrap;color:#9f9">${fs[fn]??'File not found'}</div>`}
-  else if(vl.startsWith('del ')){const fn=v.slice(4).trim();if(fs[fn]){delFsFile(fn);b.innerHTML+=`<div>Moved ${fn} to Recycle Bin</div>`}else b.innerHTML+=`<div>File not found</div>`}
+  else if(vl==='cat'||vl.startsWith('cat ')){const fn=v.slice(4).trim();if(!fn)b.innerHTML+=`<div style="color:#ff0">cat &lt;имя файла&gt; – чтение файла в консоли</div>`;else if(!(fn in fs))b.innerHTML+=`<div>File not found</div>`;else if(String(fs[fn]).startsWith('data:image/'))b.innerHTML+=`<div style="color:#38bdf8">[Binary PNG Image: ${fn} • ~${Math.round(fs[fn].length/1024)} KB]<br><img src="${fs[fn]}" style="max-height:70px;background:#fff;border:1px solid #0f0;margin-top:4px"></div>`;else b.innerHTML+=`<div style="white-space:pre-wrap;color:#9f9">${fs[fn]}</div>`}
+  else if(vl==='del'||vl.startsWith('del ')){const fn=v.slice(4).trim();if(!fn)b.innerHTML+=`<div style="color:#ff0">del &lt;имя файла&gt; – перемещение файла в Корзину</div>`;else if(fs[fn]){delFsFile(fn);b.innerHTML+=`<div>Moved ${fn} to Recycle Bin</div>`}else b.innerHTML+=`<div>File not found</div>`}
   else if(vl==='ping'){b.innerHTML+=`<div>Pinging ilgames.os with 32 bytes: Reply time=4ms TTL=64</div>`}
   else if(vl==='ipconfig'){b.innerHTML+=`<div>IGOS Ethernet Adapter: IPv4 192.168.3.101 | Gateway 192.168.3.1</div>`}
   else if(vl==='hack'){const code=Math.floor(1000+Math.random()*9000);coins+=15;saveOS();b.innerHTML+=`<div style="color:#ff0">[ACCESS GRANTED] Node #${code} bypassed! +15 IG-Coins</div>`}
