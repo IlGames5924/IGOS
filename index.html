@@ -172,7 +172,7 @@ overlays.innerHTML=`
 <div id="boot" class="fs-ov" style="background:#000;color:#ccc;font-family:'Courier New',monospace;text-align:left;padding:30px;align-items:flex-start;justify-content:flex-start">
   <div style="width:100%;display:flex;justify-content:space-between;border-bottom:1px solid #555;padding-bottom:8px;margin-bottom:14px"><span>Award Modular BIOS v3.1PG, An IlGames Ally</span><span>ENERGY STAR</span></div>
   <pre id="btxt" style="white-space:pre-line;font-family:inherit;font-size:14px;line-height:1.5;margin:0"></pre>
-  <div id="bios-hint" style="position:fixed;bottom:24px;left:30px;color:#fff">Press <b>DEL</b> or <b>F2</b> to enter SETUP</div>
+  <div id="bios-hint" style="position:fixed;bottom:24px;left:30px;color:#fff">Press <b>DEL</b> or <b>B</b> to enter SETUP</div>
   <div id="bios-ui" class="bios-box" style="display:none;margin:auto"></div>
   <button id="pbtn" onclick="pwr(1)">⏻</button>
 </div>`;
@@ -335,7 +335,7 @@ function openBios(){
   <div style="margin:8px 0">Частота IlCore-2D: <select id="bs-cpu" style="background:#000;color:#ff0"><option ${cpuClock==='3.2 GHz'?'selected':''}>3.2 GHz</option><option ${cpuClock==='4.8 GHz (OC)'?'selected':''}>4.8 GHz (OC)</option><option ${cpuClock==='1.6 GHz (Eco)'?'selected':''}>1.6 GHz (Eco)</option></select></div>
   <div style="margin:8px 0">Цвет POST-экрана: <select id="bs-col" style="background:#000;color:#ff0"><option value="#ccc" ${bootColor==='#ccc'?'selected':''}>Классический белый</option><option value="#0f0" ${bootColor==='#0f0'?'selected':''}>Терминальный зелёный</option><option value="#38bdf8" ${bootColor==='#38bdf8'?'selected':''}>Небесный синий</option></select></div>
   <div style="margin:8px 0"><button style="background:#a00;color:#fff;border:1px solid #fff;padding:4px 8px;cursor:pointer" onclick="user.pass='';saveOS();alert('Пароль пользователя сброшен!')">Сбросить пароль пользователя</button></div>
-  <hr><button style="background:#fff;color:#000080;font-weight:bold;padding:5px 14px;cursor:pointer" onclick="cpuClock=document.getElementById('bs-cpu').value;bootColor=document.getElementById('bs-col').value;saveOS();biosOpen=false;ui.style.display='none';pwr(1)">F10: Сохранить и выйти</button>`;
+  <hr><button id="bios-save" style="background:#fff;color:#000080;font-weight:bold;padding:5px 14px;cursor:pointer" onclick="cpuClock=document.getElementById('bs-cpu').value;bootColor=document.getElementById('bs-col').value;saveOS();biosOpen=false;ui.style.display='none';pwr(1)">ENTER: Сохранить и выйти</button>`;
 }
 function pwr(m){
   stopMusic();biosOpen=false;clearTimeout(bootTimer);
@@ -722,7 +722,10 @@ function initPac(id){
 }
 
 window.addEventListener('keydown',e=>{
-  if(document.getElementById('boot').style.display==='flex'&&(e.key==='F2'||e.key==='Delete')&&!biosOpen){e.preventDefault();openBios();return}
+    if(document.getElementById('boot').style.display==='flex'){
+    if(!biosOpen&&(e.key==='Delete'||e.key.toLowerCase()==='b')){e.preventDefault();openBios();return}
+    if(biosOpen&&e.key==='Enter'){e.preventDefault();document.getElementById('bios-save')?.click();return}
+  }
   if(document.getElementById('lock').style.display==='flex'){
     const c=document.getElementById('lk-curtain');
     if(c&&!c.classList.contains('up')){e.preventDefault();liftCurtain();return}
