@@ -218,8 +218,8 @@ function unlockOS(){if(user.pass&&document.getElementById('lk-pw').value!==user.
 
 function renderMenu(){
   const unread=mails.filter(x=>!x.read).length;
-  const m=[['net','🌐',tr('net')],['mail','✉️',`IG Mail${unread?` (${unread})`:''}`],['store','🛍️',tr('store')],['exp','📁',tr('exp')],['note','📝',tr('note')],['hex','🧬','Hex-редактор'],['calc','🧮',tr('calc')],['term','💻',tr('term')],['paint','🎨',tr('paint')],['tm','📊',tr('tm')],['def','🛡️',tr('def')],['mus','🎵',tr('mus')]];
-  if(installed.mine)m.push(['mine','💣','Сапёр']);if(installed.snake)m.push(['snake','🐍','Змейка']);if(installed.pacman)m.push(['pacman','🟡','Pac-Man']);
+  const m=[['net','🌐',tr('net')],['mail','✉️',`IG Mail${unread?` (${unread})`:''}`],['store','🛍️',tr('store')],['exp','📁',tr('exp')],['note','📝',tr('note')],['hex','🧬',tr('hex')],['calc','🧮',tr('calc')],['term','💻',tr('term')],['paint','🎨',tr('paint')],['tm','📊',tr('tm')],['def','🛡️',tr('def')],['mus','🎵',tr('mus')]];
+  if(installed.mine)m.push(['mine','💣',user.lang==='ru'?'Сапёр':'Minesweeper']);if(installed.snake)m.push(['snake','🐍',user.lang==='ru'?'Змейка':'Snake']);if(installed.pacman)m.push(['pacman','🟡','Pac-Man']);
   menu.innerHTML=m.map(x=>`<div onclick="app('${x[0]}');tog()">${x[1]} ${x[2]}</div>`).join('')+`<hr style="width:90%;margin:2px auto"><div onclick="app('set');tog()">⚙️ ${tr('set')}</div><div onclick="lockOS();tog()">🔒 ${tr('lock')}</div><div onclick="pwr(2);tog()">🔄 ${tr('reb')}</div><div onclick="pwr(0);tog()">🔌 ${tr('off')}</div>`;
 }
 renderMenu();
@@ -569,6 +569,7 @@ function cmd(e,id){
   if(vl==='bsod')return runBsod();
   if(vl==='reboot')return pwr(2);
   if(vl==='taskmgr'){app('tm');b.innerHTML+=`<div>Starting Task Manager...</div>`}
+  else if(vl==='hex'){app('hex');b.innerHTML+=`<div>Starting Hex Editor...</div>`}
   else if(vl==='clear'){sfx(600,.05);b.innerHTML=''}
   else if(vl.startsWith('cat ')){const fn=v.slice(4).trim();b.innerHTML+=`<div style="white-space:pre-wrap;color:#9f9">${fs[fn]??'File not found'}</div>`}
   else if(vl.startsWith('del ')){const fn=v.slice(4).trim();if(fs[fn]){delFsFile(fn);b.innerHTML+=`<div>Moved ${fn} to Recycle Bin</div>`}else b.innerHTML+=`<div>File not found</div>`}
