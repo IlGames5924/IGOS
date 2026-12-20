@@ -162,7 +162,9 @@ overlays.innerHTML=`
     <label>Язык / Language:</label><select id="ob-lang"><option value="ru">Русский (IGOS RU)</option><option value="en">English (IGOS EN)</option></select>
     <label>Раскладка / Layout:</label><select id="ob-lay"><option>IG-Qwerty (Standard)</option><option>Cyber-Cyrillic v3</option><option>Classic-98 Layout</option></select>
         <label>Никнейм / Username:</label><input id="ob-name" placeholder="Введите имя..." maxlength="16" style="margin-bottom:2px"><div id="ob-err" style="color:#f87171;font-size:11px;min-height:14px;margin-bottom:6px"></div>
-    <label>Пароль / Password:</label><input id="ob-pass" type="password" placeholder="Введите надёжный пароль...">
+        <label>Пароль / Password:</label><input id="ob-pass" type="password" placeholder="Введите надёжный пароль...">
+    <label>Секретный вопрос (для сброса):</label><select id="ob-sq"><option>Любимая игра?</option><option>Имя питомца?</option><option>Секретное слово?</option></select>
+    <input id="ob-sa" placeholder="Ответ на секретный вопрос...">
     <button style="width:100%;padding:9px;background:#38bdf8;color:#0f172a;border:none;border-radius:5px;font-weight:bold;cursor:pointer" onclick="runOobe()">⬇️ Установить IGOS v3.1</button>
   </div>
   <div class="oobe-card" id="ob-s2" style="display:none;text-align:center">
@@ -183,13 +185,16 @@ overlays.innerHTML=`
     <button id="lk-btn" class="w11-btn" onclick="unlockOS()">Войти</button>
         <div id="lk-er" style="color:#fca5a5;font-size:13px;margin-top:8px;min-height:18px"></div>
   </div>
-  <div id="lk-rst-ov">
-    <div class="lk-rst-card">
-      <div style="font-size:32px;margin-bottom:6px">🔐</div>
-      <h3 style="margin:0 0 8px" id="lk-rst-t">Забыли пароль?</h3>
-      <p style="font-size:12px;opacity:.85;margin-bottom:14px" id="lk-rst-d">Введено 10 неверных паролей. Сбросить пароль для этого аккаунта?</p>
+    <div id="lk-rst-ov">
+    <div class="lk-rst-card" style="width:320px">
+      <div style="font-size:30px;margin-bottom:4px">🔐</div>
+      <h3 style="margin:0 0 6px" id="lk-rst-t">Восстановление доступа</h3>
+      <div id="lk-rst-q" style="font-size:12px;color:#93c5fd;margin-bottom:6px;font-weight:bold"></div>
+      <input id="lk-rst-ans" placeholder="Ответ на секретный вопрос" style="width:100%;padding:6px 8px;border-radius:5px;margin-bottom:6px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35)">
+      <input id="lk-rst-npw" type="password" placeholder="Новый пароль (пусто = без пароля)" style="width:100%;padding:6px 8px;border-radius:5px;margin-bottom:4px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.35)">
+      <div id="lk-rst-er" style="color:#fca5a5;font-size:11px;min-height:15px;margin-bottom:8px"></div>
       <div style="display:flex;gap:8px;justify-content:center">
-        <button class="w11-btn" style="background:rgba(239,68,68,.55)" onclick="resetPassLock()" id="lk-rst-y">Сбросить</button>
+        <button class="w11-btn" style="background:rgba(34,197,94,.45)" onclick="resetPassLock()" id="lk-rst-y">Сохранить</button>
         <button class="w11-btn" onclick="document.getElementById('lk-rst-ov').style.display='none'" id="lk-rst-n">Отмена</button>
       </div>
     </div>
@@ -210,6 +215,7 @@ function runOobe(){
   if(nm.length<2){err();if(er)er.innerText='Имя может содержать от двух символов!';return}
   if(er)er.innerText='';
   user.lang=document.getElementById('ob-lang').value;user.layout=document.getElementById('ob-lay').value;user.name=nm;user.pass=document.getElementById('ob-pass').value;
+  user.secQ=document.getElementById('ob-sq').value;user.secA=document.getElementById('ob-sa').value.trim();
   document.getElementById('ob-s1').style.display='none';document.getElementById('ob-s2').style.display='block';
   const steps=['Копирование файлов ядра IGOS...','Настройка раскладки '+user.layout+'...','Инициализация IG Defender...','Подключение к IlNet...','Создание профиля '+user.name+'...','Финализация...'];
   let p=0;sfx(520,.1,'triangle',780);
@@ -248,11 +254,16 @@ function lockOS(){
   document.getElementById('lock').style.display='flex';
 }
 function resetPassLock(){
-  user.pass='';failPw=0;saveOS();
+  const ru=user.lang==='ru',ans=document.getElementById('lk-rst-ans').value.trim().toLowerCase();
+  const expected=(user.secA||user.name).trim().toLowerCase();
+  if(!ans||ans!==expected){
+    err();document.getElementById('lk-rst-er').innerText=ru?'Неверный ответ!':'Wrong answer!';return;
+  }
+  user.pass=document.getElementById('lk-rst-npw').value;failPw=0;saveOS();
   document.getElementById('lk-rst-ov').style.display='none';
-  document.getElementById('lk-pw').style.display='none';
+  document.getElementById('lk-pw').style.display=user.pass?'block':'none';
   document.getElementById('lk-er').innerText='';
-  toast('IGOS',user.lang==='ru'?'Пароль успешно сброшен!':'Password reset!','ok');
+  toast('IGOS',ru?(user.pass?'Новый пароль установлен!':'Пароль снят!'):'Password updated!','ok');
 }
 function unlockOS(){
   const ru=user.lang==='ru';
@@ -260,9 +271,10 @@ function unlockOS(){
     err();failPw++;document.getElementById('lk-pw').value='';
     document.getElementById('lk-er').innerText=ru?`Неверный пароль! (Попытка ${failPw}/10)`:`Wrong password! (${failPw}/10)`;
     if(failPw>=10){
-      document.getElementById('lk-rst-t').innerText=ru?'Забыли пароль?':'Forgot password?';
-      document.getElementById('lk-rst-d').innerText=ru?'Введено 10 неверных паролей. Сбросить пароль для аккаунта?':'10 failed attempts. Reset password for this account?';
-      document.getElementById('lk-rst-y').innerText=ru?'Сбросить':'Reset';
+      document.getElementById('lk-rst-t').innerText=ru?'Восстановление доступа':'Account Recovery';
+      document.getElementById('lk-rst-q').innerText=user.secA?(ru?`Вопрос: ${user.secQ}`:`Question: ${user.secQ}`):(ru?'Подтвердите никнейм аккаунта:':'Confirm account username:');
+      document.getElementById('lk-rst-ans').value='';document.getElementById('lk-rst-npw').value='';document.getElementById('lk-rst-er').innerText='';
+      document.getElementById('lk-rst-y').innerText=ru?'Сохранить':'Save';
       document.getElementById('lk-rst-n').innerText=ru?'Отмена':'Cancel';
       document.getElementById('lk-rst-ov').style.display='flex';
     }
@@ -496,9 +508,10 @@ function setTab(id,tab){
   ['main','acc','theme','wp','ach','upd'].forEach(k=>document.getElementById(`tb-${k}-${id}`)?.classList.toggle('act',k===tab));
   const up=Math.floor((Date.now()-startTime)/1000),ru=user.lang==='ru';
   if(tab==='main')box.innerHTML=`<h3 style="margin:0 0 8px">🖥️ ${OS_VER}</h3><div><b>${ru?'Ядро':'Kernel'}:</b> IGOS-Kernel 3.1 (${user.layout})</div><div><b>${ru?'Процессор':'CPU'}:</b> IlCore-2D CPU @ ${cpuClock}</div><div><b>${ru?'Баланс':'Balance'}:</b> 💰 ${coins} IG-Coins</div><div><b>${ru?'Время работы':'Uptime'}:</b> ${up} ${ru?'сек.':'sec'}</div><hr><div style="margin-bottom:6px">Язык / Language: <select onchange="user.lang=this.value;saveOS();renderMenu();renderDesk();setTab('${id}','main')"><option value="ru" ${ru?'selected':''}>Русский</option><option value="en" ${!ru?'selected':''}>English</option></select></div><label style="cursor:pointer"><input type="checkbox" ${soundOn?'checked':''} onchange="soundOn=this.checked;saveOS()"> ${ru?'Системные звуки':'System sounds'}</label><div style="margin-top:8px"><button class="os-btn" onclick="osDialog({title:'IGOS',msg:'${ru?'Удалить аккаунт и все сохранения?':'Reset all data and account?'}',confirm:true,cb:()=>{localStorage.removeItem(SAVE_KEY);location.reload()}})">${tr('wipe')}</button></div>`;
-    if(tab==='acc'){
+      if(tab==='acc'){
     const avs=['😎','🤖','🦊','👾','🐱','🚀'].map(a=>`<button class="os-btn" style="font-size:18px;padding:2px 6px" onclick="user.avatar='${a}';saveOS();setTab('${id}','acc')">${a}</button>`).join(' ');
-    box.innerHTML=`<div><b>${ru?'Аватар':'Avatar'}:</b> ${avs}</div><div style="margin:8px 0"><b>${ru?'Никнейм':'Name'}:</b> <input id="ac-nm-${id}" value="${user.name}" style="width:120px;padding:2px 4px"> <button class="os-btn" onclick="user.name=document.getElementById('ac-nm-${id}').value.trim()||user.name;saveOS();toast('IGOS','${ru?'Обновлено!':'Updated!'}','ok')">OK</button></div><hr><div style="font-weight:bold;margin-bottom:4px">${ru?'Смена пароля':'Change password'}:</div>${user.pass?`<input id="ac-old-${id}" type="password" placeholder="${ru?'Старый пароль':'Old password'}" style="width:100%;margin-bottom:4px;padding:3px">`:''}<input id="ac-n1-${id}" type="password" placeholder="${ru?'Новый пароль':'New password'}" style="width:100%;margin-bottom:4px;padding:3px"><input id="ac-n2-${id}" type="password" placeholder="${ru?'Повтор пароля':'Repeat password'}" style="width:100%;margin-bottom:6px;padding:3px"><button class="os-btn" onclick="chgPass('${id}')">🔑 ${ru?'Сменить пароль':'Save password'}</button>`;
+    const qs=['Любимая игра?','Имя питомца?','Секретное слово?'].map(q=>`<option ${user.secQ===q?'selected':''}>${q}</option>`).join('');
+    box.innerHTML=`<div><b>${ru?'Аватар':'Avatar'}:</b> ${avs}</div><div style="margin:8px 0"><b>${ru?'Никнейм':'Name'}:</b> <input id="ac-nm-${id}" value="${user.name}" style="width:120px;padding:2px 4px"> <button class="os-btn" onclick="user.name=document.getElementById('ac-nm-${id}').value.trim()||user.name;saveOS();toast('IGOS','${ru?'Обновлено!':'Updated!'}','ok')">OK</button></div><hr><div style="font-weight:bold;margin-bottom:4px">${ru?'Секретный вопрос':'Security Question'}:</div><select id="ac-sq-${id}" style="width:100%;margin-bottom:4px;padding:3px">${qs}</select><input id="ac-sa-${id}" value="${user.secA||''}" placeholder="${ru?'Ответ на вопрос...':'Answer...'}" style="width:100%;margin-bottom:6px;padding:3px"><button class="os-btn" onclick="saveSecQ('${id}')">🛡️ ${ru?'Сохранить вопрос':'Save question'}</button><hr><div style="font-weight:bold;margin-bottom:4px">${ru?'Смена пароля':'Change password'}:</div>${user.pass?`<input id="ac-old-${id}" type="password" placeholder="${ru?'Старый пароль':'Old password'}" style="width:100%;margin-bottom:4px;padding:3px">`:''}<input id="ac-n1-${id}" type="password" placeholder="${ru?'Новый пароль':'New password'}" style="width:100%;margin-bottom:4px;padding:3px"><input id="ac-n2-${id}" type="password" placeholder="${ru?'Повтор пароля':'Repeat password'}" style="width:100%;margin-bottom:6px;padding:3px"><button class="os-btn" onclick="chgPass('${id}')">🔑 ${ru?'Сменить пароль':'Save password'}</button>`;
   }
   if(tab==='theme')box.innerHTML=`<div style="margin-bottom:8px"><b>${ru?'Тема оформления':'Theme'}:</b></div><div style="display:flex;flex-direction:column;gap:6px"><button class="os-btn" style="padding:6px" onclick="sfx(650,.04);applyTheme('light')">☀️ ${ru?'Светлая (Классика 98)':'Light (Classic 98)'}</button><button class="os-btn" style="padding:6px" onclick="sfx(650,.04);applyTheme('dark')">🌙 ${ru?'Тёмная тема':'Dark'}</button><button class="os-btn" style="padding:6px" onclick="sfx(650,.04);applyTheme('sys')">💻 ${ru?'Системная':'System'}</button>${omegaActive?`<div style="color:#f55;font-weight:bold;margin-top:4px">☢️ ${ru?'Активна секретная тема «Омега»':'Omega Protocol Active'}</div>`:''}</div>`;
   if(tab==='wp'){
@@ -507,6 +520,12 @@ function setTab(id,tab){
   }
   if(tab==='ach')box.innerHTML=`<h3 style="margin:0 0 6px">🏅 ${tr('tAch')} (${achievements.length}/5)</h3>`+Object.entries(ACH_LIST).map(([k,v])=>`<div style="padding:5px;border:1px solid var(--b-dark);margin-bottom:4px;opacity:${achievements.includes(k)?1:.45}">${achievements.includes(k)?'✅':'🔒'} ${v}</div>`).join('');
   if(tab==='upd')box.innerHTML=ru?`<h3 style="margin:0 0 6px">🚀 Текущая версия: ${OS_VER}</h3><ul style="margin:0;padding-left:18px;line-height:1.5"><li><b>IG Mail</b>, <b>Hex-редактор</b>, календарь с будильником и плеер <b>IG Music</b>.</li><li><b>Paint v2</b>: выбор толщины кисти, ластик, заливка, сохранение в Проводник и на ПК.</li><li>Групповое выделение ярлыков, Aero Snap, корзина для файлов, достижения и <b>IG-Coins</b>.</li><li>Классический <b>BIOS (F2/Del при загрузке)</b> и экран блокировки со свайпом в стиле Windows 11.</li></ul>`:`<h3 style="margin:0 0 6px">🚀 Current version: ${OS_VER}</h3><ul style="margin:0;padding-left:18px;line-height:1.5"><li><b>IG Mail</b>, <b>Hex Editor</b>, Calendar & Alarm, <b>IG Music</b> player.</li><li><b>Paint v2</b>: brush size, eraser, flood fill, save to Explorer & PC.</li><li>Group icon drag, Aero Snap, file Recycle Bin, Achievements & <b>IG-Coins</b>.</li><li>Classic <b>BIOS Setup (F2/Del on boot)</b> & Windows 11 style Lock Screen.</li></ul>`;
+}
+function saveSecQ(id){
+  const ans=document.getElementById('ac-sa-'+id).value.trim();
+  if(!ans){err();return osDialog({title:'IGOS',msg:user.lang==='ru'?'Введите ответ на секретный вопрос!':'Enter an answer!'})}
+  user.secQ=document.getElementById('ac-sq-'+id).value;user.secA=ans;saveOS();
+  toast('IGOS',user.lang==='ru'?'Секретный вопрос сохранён!':'Security question saved!','ok');
 }
 function chgPass(id){
   const old=user.pass?(document.getElementById('ac-old-'+id)?.value||''):'';
