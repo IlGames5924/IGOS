@@ -114,7 +114,22 @@ let deskItems=[
 ];
 
 function saveOS(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({user,fs,folders,trash,deskItems,installed,forumPosts,bunkerUnlocked,soundOn,curTheme,omegaActive,curWp,folderCnt,defenderOn,viruses,coins,bestScores,achievements,unlockedItems,cpuClock,bootColor,mails,fileTrash}))}catch(e){}}
-function loadOS(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d)return;({user=user,fs=fs,folders=folders,trash=trash,deskItems=deskItems,forumPosts=forumPosts,bunkerUnlocked=bunkerUnlocked,soundOn=soundOn,curTheme=curTheme,omegaActive=omegaActive,curWp=curWp,folderCnt=folderCnt,defenderOn=defenderOn,coins=coins,bestScores=bestScores,achievements=achievements,cpuClock=cpuClock,bootColor=bootColor,mails=mails,fileTrash=fileTrash}=d);if(d.installed)Object.assign(installed,d.installed);if(d.unlockedItems)Object.assign(unlockedItems,d.unlockedItems);if(d.viruses)viruses.push(...d.viruses)}catch(e){}}
+function loadOS(){
+  const defIcons=[...deskItems];
+  try{
+    const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(!d)return;
+    ({user=user,fs=fs,folders=folders,trash=trash,deskItems=deskItems,forumPosts=forumPosts,bunkerUnlocked=bunkerUnlocked,soundOn=soundOn,curTheme=curTheme,omegaActive=omegaActive,curWp=curWp,folderCnt=folderCnt,defenderOn=defenderOn,coins=coins,bestScores=bestScores,achievements=achievements,cpuClock=cpuClock,bootColor=bootColor,mails=mails,fileTrash=fileTrash}=d);
+    if(d.installed)Object.assign(installed,d.installed);
+    if(d.unlockedItems)Object.assign(unlockedItems,d.unlockedItems);
+    if(d.viruses)viruses.push(...d.viruses);
+    defIcons.forEach(ic=>{
+      const inDesk=deskItems.some(x=>x.id===ic.id);
+      const inTrash=trash.some(x=>x.id===ic.id);
+      const inFld=Object.values(folders).some(f=>f.items?.some(x=>x.id===ic.id));
+      if(!inDesk&&!inTrash&&!inFld){const p=freeSlot();deskItems.push({...ic,gx:p.gx,gy:p.gy})}
+    });
+  }catch(e){}
+}
 loadOS();
 const ACH_LIST={artist:'🎨 Художник: сохранил рисунок в Paint',hacker:'☢️ Хакер: взломал секретный бункер',survivor:'🛡️ Выживший: обезвредил вирус в Defender',gamer:'🏆 Чемпион: набрал 100+ очков в игре',rich:'💰 Магнат: накопил 200 IG-Coins'};
 function unlockAch(k){if(achievements.includes(k))return;achievements.push(k);coins+=25;saveOS();toast('🏅 Достижение (+25 IG-Coins)!',ACH_LIST[k]||k,'ok')}
