@@ -141,11 +141,11 @@ function dlgOk(){const v=document.getElementById('dlg-in').value,fn=dlgCb;closeD
 overlays.innerHTML=`
 <div id="oobe" class="fs-ov" style="background:linear-gradient(135deg,#0f172a,#1e3a8a)">
   <div class="oobe-card" id="ob-s1">
-    <h2 style="margin:0 0 10px">💿 Установка IGOS v3.0</h2>
+    <h2 style="margin:0 0 10px">💿 Установка IGOS v3.1</h2>
     <label>Язык / Language:</label><select id="ob-lang"><option value="ru">Русский (IGOS RU)</option><option value="en">English (IGOS EN)</option></select>
     <label>Раскладка / Layout:</label><select id="ob-lay"><option>IG-Qwerty (Standard)</option><option>Cyber-Cyrillic v3</option><option>Classic-98 Layout</option></select>
-    <label>Никнейм / Username:</label><input id="ob-name" value="IlGames" maxlength="16">
-    <label>Пароль / Password:</label><input id="ob-pass" type="password" placeholder="••••••">
+    <label>Никнейм / Username:</label><input id="ob-name" placeholder="Введите имя..." maxlength="16">
+    <label>Пароль / Password:</label><input id="ob-pass" type="password" placeholder="Введите надёжный пароль...">
     <button style="width:100%;padding:9px;background:#38bdf8;color:#0f172a;border:none;border-radius:5px;font-weight:bold;cursor:pointer" onclick="runOobe()">⬇️ Установить IGOS v3.0</button>
   </div>
   <div class="oobe-card" id="ob-s2" style="display:none;text-align:center">
@@ -335,7 +335,7 @@ function openBios(){
   <div style="margin:8px 0">Частота IlCore-2D: <select id="bs-cpu" style="background:#000;color:#ff0"><option ${cpuClock==='3.2 GHz'?'selected':''}>3.2 GHz</option><option ${cpuClock==='4.8 GHz (OC)'?'selected':''}>4.8 GHz (OC)</option><option ${cpuClock==='1.6 GHz (Eco)'?'selected':''}>1.6 GHz (Eco)</option></select></div>
   <div style="margin:8px 0">Цвет POST-экрана: <select id="bs-col" style="background:#000;color:#ff0"><option value="#ccc" ${bootColor==='#ccc'?'selected':''}>Классический белый</option><option value="#0f0" ${bootColor==='#0f0'?'selected':''}>Терминальный зелёный</option><option value="#38bdf8" ${bootColor==='#38bdf8'?'selected':''}>Небесный синий</option></select></div>
   <div style="margin:8px 0"><button style="background:#a00;color:#fff;border:1px solid #fff;padding:4px 8px;cursor:pointer" onclick="user.pass='';saveOS();alert('Пароль пользователя сброшен!')">Сбросить пароль пользователя</button></div>
-  <hr><button id="bios-save" style="background:#fff;color:#000080;font-weight:bold;padding:5px 14px;cursor:pointer" onclick="cpuClock=document.getElementById('bs-cpu').value;bootColor=document.getElementById('bs-col').value;saveOS();biosOpen=false;ui.style.display='none';pwr(1)">ENTER: Сохранить и выйти</button>`;
+  <hr><button id="bios-save" style="background:#fff;color:#000080;font-weight:bold;padding:5px 14px;cursor:pointer" onclick="cpuClock=document.getElementById('bs-cpu').value;bootColor=document.getElementById('bs-col').value;saveOS();biosOpen=false;document.getElementById('bios-ui').style.display='none';pwr(1)">ENTER: Сохранить и выйти</button>`;
 }
 function pwr(m){
   stopMusic();biosOpen=false;clearTimeout(bootTimer);
