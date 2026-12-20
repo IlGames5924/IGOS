@@ -75,7 +75,7 @@
 <div id="overlays"></div>
 <script>
 const OS_VER='IGOS v3.1',SAVE_KEY='igos_v3_save',GRID=85,startTime=Date.now();
-let coins=50,bestScores={mine:0,snake:0,pacman:0},achievements=[],unlockedItems={goldTheme:false,neonCursor:false,secretTrack:false},cpuClock='3.2 GHz',bootColor='#0f0',alarmTime='',fileTrash={};
+let coins=50,bestScores={mine:0,snake:0,pacman:0,arkanoid:0},achievements=[],unlockedItems={goldTheme:false,neonCursor:false,secretTrack:false},cpuClock='3.2 GHz',bootColor='#0f0',alarmTime='',fileTrash={};
 let mails=[
   {id:1,from:'IlGames Dev <dev@ilgames.os>',subj:'Добро пожаловать в IGOS v3.1!',body:'Описание обновления IGOS v3.1: в v3.1 наша команда добавила IG-Coins и достижения в играх, Paint v2 с новыми функциями, почту IG Mail и настройку BIOS (нажать Del или B при загрузке). Помните – не переходите по сомнительным ссылкам в IlNet во избежание заражения вашей IGOS вирусами! Приятного пользования.',read:false},
   {id:2,from:'Admin Security <sec@igos.local>',subj:'Секретный архив ядра',body:'Напоминаем: код доступа от [ДАННЫЕ УДАЛЕНЫ] хранится в файле [РЕДАКТИРОВАНО] в Проводнике. Не переходите по сомнительным ссылкам в IlNet!',read:false},
@@ -83,7 +83,7 @@ let mails=[
 ];
 let z=10,n=0,ac,bsodTimer,folderCnt=0,bunkerUnlocked=false,soundOn=true,curTheme='light',omegaActive=false,curWp='#008080',defenderOn=true,curMusic=null;
 let user={setupDone:false,lang:'ru',layout:'IG-Qwerty',name:'IlGames',pass:'',avatar:'😎'};
-const installed={mine:false,snake:false,pacman:false},viruses=[];
+const installed={mine:false,snake:false,pacman:false,arkanoid:false},viruses=[];
 const banWords=['бля','сука','хуй','нах','пизд','еба','ебл','мудак','дебил','даун','лох','чмо','пидор','pidor','fuck','shit','bitch'];
 let fs={'readme.txt':'Добро пожаловать в IGOS v3.1!\nЗащита IG Defender активна.','secret.txt':'Пароль от бункера (Адрес – [ДАННЫЕ УДАЛЕНЫ]): 4815162342','system.ini':'[boot]\nshell=igos.exe\nver=3.1'};
 let folders={},trash=[],forumPosts=['<b>Admin_IlGames:</b> Добро пожаловать на форум IlNet!','<b>xX_Hacker_Xx:</b> Ребята, нашёл рабочий чит на 1000 очков в Змейке: free-igcoins.il'];
@@ -287,7 +287,7 @@ function unlockOS(){
 function renderMenu(){
   const unread=mails.filter(x=>!x.read).length;
   const m=[['net','🌐',tr('net')],['mail','✉️',`IG Mail${unread?` (${unread})`:''}`],['store','🛍️',tr('store')],['exp','📁',tr('exp')],['note','📝',tr('note')],['calc','🧮',tr('calc')],['term','💻',tr('term')],['paint','🎨',tr('paint')],['tm','📊',tr('tm')],['def','🛡️',tr('def')],['mus','🎵',tr('mus')]];
-  if(installed.mine)m.push(['mine','💣',user.lang==='ru'?'Сапёр':'Minesweeper']);if(installed.snake)m.push(['snake','🐍',user.lang==='ru'?'Змейка':'Snake']);if(installed.pacman)m.push(['pacman','🟡','Pac-Man']);
+  if(installed.mine)m.push(['mine','💣',user.lang==='ru'?'Сапёр':'Minesweeper']);if(installed.snake)m.push(['snake','🐍',user.lang==='ru'?'Змейка':'Snake']);if(installed.pacman)m.push(['pacman','🟡','Pac-Man']);if(installed.arkanoid)m.push(['arkanoid','🧱',user.lang==='ru'?'Арканоид':'Arkanoid']);
   menu.innerHTML=m.map(x=>`<div onclick="app('${x[0]}');tog()">${x[1]} ${x[2]}</div>`).join('')+`<hr style="width:90%;margin:2px auto"><div onclick="app('set');tog()">⚙️ ${tr('set')}</div><div onclick="lockOS();tog()">🔒 ${tr('lock')}</div><div onclick="pwr(2);tog()">🔄 ${tr('reb')}</div><div onclick="pwr(0);tog()">🔌 ${tr('off')}</div>`;
 }
 renderMenu();
@@ -434,7 +434,7 @@ setInterval(()=>{
 
 function renderExp(){
   const f=Object.keys(fs).map(k=>{const isImg=k.toLowerCase().endsWith('.png');return `<div class="f-item" ondblclick="app('${isImg?'img':'note'}','${k}')"><div style="font-size:24px">${isImg?'🖼️':'📄'}</div>${k}</div>`}).join('');
-  const g=[installed.mine?`<div class="f-item" ondblclick="app('mine')"><div style="font-size:24px">💣</div>sapper.exe</div>`:'',installed.snake?`<div class="f-item" ondblclick="app('snake')"><div style="font-size:24px">🐍</div>snake.exe</div>`:'',installed.pacman?`<div class="f-item" ondblclick="app('pacman')"><div style="font-size:24px">🟡</div>pacman.exe</div>`:''].join('');
+  const g=[installed.mine?`<div class="f-item" ondblclick="app('mine')"><div style="font-size:24px">💣</div>sapper.exe</div>`:'',installed.snake?`<div class="f-item" ondblclick="app('snake')"><div style="font-size:24px">🐍</div>snake.exe</div>`:'',installed.pacman?`<div class="f-item" ondblclick="app('pacman')"><div style="font-size:24px">🟡</div>pacman.exe</div>`:'',installed.arkanoid?`<div class="f-item" ondblclick="app('arkanoid')"><div style="font-size:24px">🧱</div>arkanoid.exe</div>`:''].join('');
   return f+g;
 }
 const refreshExps=()=>document.querySelectorAll('.exp:not(.bin-box):not(.fld-box)').forEach(el=>el.innerHTML=renderExp());
@@ -604,7 +604,7 @@ function openTermHex(id,fn){
   setTimeout(()=>document.getElementById('hx-hex-'+id)?.focus(),30);
 }
 function app(t,arg=''){
-  if((t==='mine'||t==='snake'||t==='pacman')&&!installed[t]){err();return app('store')}
+  if((t==='mine'||t==='snake'||t==='pacman'||t==='arkanoid')&&!installed[t]){err();return app('store')}
   sfx(440,.12,'triangle',880);const id='w'+(++n),w=document.createElement('div');
   w.className='win';w.id=id;w.dataset.app=t;w.style.cssText=`left:${45+n*14}px;top:${30+n*14}px;z-index:${++z};width:400px;height:310px`;w.onmousedown=()=>w.style.zIndex=++z;
   const btns='789/456*123-C0=+'.split('').map(b=>`<button onclick="clc('${id}','${b}')">${b}</button>`).join('');
@@ -619,8 +619,8 @@ function app(t,arg=''){
     net:[ru?'IlNet — Браузер':'IlNet — Browser',`<div class="net-bar"><button class="os-btn" onclick="navNet('${id}','ilnet://home')">🏠</button><input id="nu${id}" value="ilnet://home" onkeydown="if(event.key==='Enter')navNet('${id}')"><button class="os-btn" onclick="navNet('${id}')">${tr('go')}</button></div><div class="net-page" id="np${id}"></div>`],
     bin:[tr('bin'),`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span>${ru?'Клик — восстановить':'Click to restore'}</span><button class="os-btn" onclick="emptyBin()">${tr('emptyBin')}</button></div><div class="exp bin-box">${renderBinItems()}</div>`],
     fld:[fld?`${ru?'Папка':'Folder'}: ${fld.name}`:(ru?'Папка':'Folder'),`<div style="margin-bottom:4px">${ru?'Путь':'Path'}: <b>Desktop\\${fld?.name||''}</b></div><div class="exp fld-box" data-fid="${arg}">${renderFolderItems(arg)}</div>`],
-    store:[`IlStore (💰 ${coins} IG-Coins)`,`${stItem('mine','💣',ru?'Сапёр':'Minesweeper',ru?'Головоломка • 1.4 МБ':'Puzzle • 1.4 MB')}${stItem('snake','🐍',ru?'Змейка':'Snake',ru?'Аркада • 0.9 МБ':'Arcade • 0.9 MB')}${stItem('pacman','🟡','Pac-Man',ru?'Классика • 1.8 МБ':'Classic • 1.8 MB')}`],
-    exp:[tr('exp'),`<div style="margin-bottom:4px">${ru?'Адрес':'Address'}: <b>C:\\IGOS\\</b></div><div class="exp">${renderExp()}</div>`],
+    pacman:['Pac-Man',`<div class="game-wrap"><div>${tr('score')}: <b id="psc${id}">0</b> (WASD / ${ru?'Стрелки':'Arrows'})</div><canvas class="game-c" id="pc${id}" width="260" height="260"></canvas><div class="over-ov" id="po${id}"><div class="over-box"><div style="font-size:28px">🟡</div><b id="pt${id}">Pac-Man</b><div id="pfsc${id}" style="font-size:11px;margin-top:4px"></div><div style="margin-top:8px"><button class="os-btn" style="padding:5px 14px" onclick="sfx(600,.05);initPac('${id}')">${tr('play')}</button></div></div></div></div>`],
+    arkanoid:[ru?'Арканоид':'Arkanoid',`<div class="game-wrap"><div>${tr('score')}: <b id="asc${id}">0</b> (A/D / ${ru?'Стрелки':'Arrows'})</div><canvas class="game-c" id="ak${id}" width="240" height="240"></canvas><div class="over-ov" id="ao${id}"><div class="over-box"><div style="font-size:28px">🧱</div><b id="at${id}">${ru?'Арканоид':'Arkanoid'}</b><div id="afsc${id}" style="font-size:11px;margin-top:4px"></div><div style="margin-top:8px"><button class="os-btn" style="padding:5px 14px" onclick="sfx(600,.05);initArk('${id}')">${tr('play')}</button></div></div></div></div>`]
     note:[tr('note'),`<div style="display:flex;gap:4px;margin-bottom:4px"><input id="fn${id}" value="${arg||'new_note.txt'}" style="flex:1;padding:2px 4px"><button class="os-btn" onclick="saveNote('${id}')">${tr('save')}</button></div><textarea id="nt${id}">${fs[arg]||''}</textarea>`],
     calc:[tr('calc'),`<div class="calc-wrap"><input id="ci${id}" class="calc-inp" readonly><div class="calc-g">${btns}</div></div>`],
     term:[tr('term'),`<div class="term" id="t${id}"><div>${OS_VER}. Type help</div><div>C:\\> <input onkeydown="cmd(event,'${id}')"></div></div>`],
@@ -635,9 +635,17 @@ function app(t,arg=''){
   if(t==='hex'&&fKeys.length)loadHex(id,fKeys[0]);if(t==='mus')updMusUI();if(t==='def')renderDef(id);if(t==='tm')renderTM(id);if(t==='set')setTab(id,arg||'main');if(t==='net')navNet(id,'ilnet://home');if(t==='paint')initP(id);
 }
 const setWp=bg=>{sfx(650,.05);omegaActive=false;curWp=bg;if(curTheme==='omega')applyTheme('light');else{document.body.style.background=bg;saveOS()}};
-function saveNote(id){let nm=document.getElementById('fn'+id).value.trim()||'note.txt';if(!nm.includes('.'))nm+='.txt';fs[nm]=document.getElementById('nt'+id).value;sfx(850,.08,'triangle',1100);refreshExps();saveOS();toast(tr('note'),`${nm} сохранён`,'ok')}
-function savePaint(id){let nm=document.getElementById('pn'+id).value.trim()||'art.png';if(!nm.toLowerCase().endsWith('.png'))nm+='.png';fs[nm]=document.getElementById('p'+id).toDataURL('image/png');sfx(850,.08,'triangle',1100);refreshExps();unlockAch('artist');saveOS();toast('Paint',`${nm} сохранён в Проводник!`,'ok')}
-function installApp(k,id){const b=document.getElementById(`sb-${k}-${id}`);if(!b||installed[k])return;b.disabled=true;let p=0;sfx(600,.05);const mt={mine:['💣','Сапёр'],snake:['🐍','Змейка'],pacman:['🟡','Pac-Man']}[k],iv=setInterval(()=>{p+=25;b.innerText=`⏳ ${p}%`;sfx(500+p*3,.04);if(p>=100){clearInterval(iv);installed[k]=true;b.innerText='✅ Установлено';renderMenu();const pos=freeSlot();deskItems.push({id:'ic-'+k,icon:mt[0],name:mt[1],act:`app('${k}')`,gx:pos.gx,gy:pos.gy});renderDesk();refreshExps();chord();saveOS();toast('IlStore',`${mt[1]} установлен!`,'ok')}},280)}
+function saveNote(id){
+  let nm=document.getElementById('fn'+id).value.trim()||'note.txt';if(!nm.includes('.'))nm+='.txt';
+  if(nm in fs){err();return osDialog({title:user.lang==='ru'?'Ошибка сохранения':'Save Error',msg:user.lang==='ru'?`Файл с именем <b>${nm}</b> уже существует! Укажите другое имя.`:`File <b>${nm}</b> already exists! Choose another name.`})}
+  fs[nm]=document.getElementById('nt'+id).value;sfx(850,.08,'triangle',1100);refreshExps();saveOS();toast(tr('note'),`${nm} сохранён`,'ok');
+}
+function savePaint(id){
+  let nm=document.getElementById('pn'+id).value.trim()||'art.png';if(!nm.toLowerCase().endsWith('.png'))nm+='.png';
+  if(nm in fs){err();return osDialog({title:user.lang==='ru'?'Ошибка сохранения':'Save Error',msg:user.lang==='ru'?`Файл с именем <b>${nm}</b> уже существует! Укажите другое имя.`:`File <b>${nm}</b> already exists! Choose another name.`})}
+  fs[nm]=document.getElementById('p'+id).toDataURL('image/png');sfx(850,.08,'triangle',1100);refreshExps();unlockAch('artist');saveOS();toast('Paint',`${nm} сохранён в Проводник!`,'ok');
+}
+function installApp(k,id){const b=document.getElementById(`sb-${k}-${id}`);if(!b||installed[k])return;b.disabled=true;let p=0;sfx(600,.05);const mt={mine:['💣','Сапёр'],snake:['🐍','Змейка'],pacman:['🟡','Pac-Man'],arkanoid:['🧱','Арканоид']}[k],iv=setInterval(()=>{p+=25;b.innerText=`⏳ ${p}%`;sfx(500+p*3,.04);if(p>=100){clearInterval(iv);installed[k]=true;b.innerText='✅ Установлено';renderMenu();const pos=freeSlot();deskItems.push({id:'ic-'+k,icon:mt[0],name:mt[1],act:`app('${k}')`,gx:pos.gx,gy:pos.gy});renderDesk();refreshExps();chord();saveOS();toast('IlStore',`${mt[1]} установлен!`,'ok')}},280)}
 function clc(id,b){const i=document.getElementById('ci'+id);sfx(700,.03);if(b==='C')i.value='';else if(b==='='){try{i.value=Function('return '+i.value)()}catch{err();i.value='Error'}}else i.value+=b}
 const minW=id=>{sfx(400,.06);document.getElementById(id).style.display='none'},resW=id=>{sfx(600,.06);const w=document.getElementById(id);w.style.display='flex';w.style.zIndex=++z},maxW=id=>{sfx(700,.06);document.getElementById(id).classList.toggle('max')},clsW=id=>{sfx(500,.1,'triangle',220);const w=document.getElementById(id);if(w?.dataset.app==='mus')stopMusic();clearInterval(window['st_'+id]);w?.remove();document.getElementById('tk'+id)?.remove();refreshTMs()};
 function drag(e,id){
@@ -820,6 +828,41 @@ function initPac(id){
     ctx.arc(px*20+10,py*20+10,8,ang+op,ang+6.28-op);ctx.lineTo(px*20+10,py*20+10);ctx.fill();
     ctx.fillStyle='#ef4444';ctx.beginPath();ctx.arc(gx*20+10,gy*20+10,8,3.14,0);ctx.lineTo(gx*20+18,gy*20+18);ctx.lineTo(gx*20+2,gy*20+18);ctx.fill();
   },185);
+}
+
+function initArk(id){
+  clearInterval(window['st_'+id]);
+  const c=document.getElementById('ak'+id),ctx=c.getContext('2d'),ov=document.getElementById('ao'+id);
+  ov.style.display='none';document.getElementById('asc'+id).innerText=0;
+  let px=95,bx=120,by=180,vx=2.6,vy=-2.8,sc=0,keys={};
+  const cols=['#ef4444','#f97316','#eab308','#22c55e','#3b82f6'],bricks=[];
+  for(let r=0;r<5;r++)for(let l=0;l<6;l++)bricks.push({x:8+l*38,y:16+r*15,w:34,h:11,c:cols[r],ok:1});
+  window.onkeydown=e=>keys[e.key.toLowerCase()]=1;
+  window.onkeyup=e=>keys[e.key.toLowerCase()]=0;
+  window['st_'+id]=setInterval(()=>{
+    if(keys['arrowleft']||keys['a'])px=Math.max(0,px-5);
+    if(keys['arrowright']||keys['d'])px=Math.min(190,px+5);
+    bx+=vx;by+=vy;
+    if(bx<5||bx>235){vx=-vx;sfx(520,.03)}
+    if(by<5){vy=-vy;sfx(520,.03)}
+    if(by>215&&by<226&&bx>px-4&&bx<px+54){vy=-Math.abs(vy);vx=((bx-(px+25))/25)*3.4;sfx(680,.04,'triangle')}
+    bricks.forEach(b=>{
+      if(b.ok&&bx>b.x-4&&bx<b.x+b.w+4&&by>b.y-4&&by<b.y+b.h+4){
+        b.ok=0;vy=-vy;sc+=10;document.getElementById('asc'+id).innerText=sc;sfx(860,.04,'triangle',1100);
+      }
+    });
+    if(by>240||!bricks.some(b=>b.ok)){
+      clearInterval(window['st_'+id]);by>240?err():chord();
+      const earn=Math.floor(sc/20);coins+=earn;if(sc>=100)unlockAch('gamer');saveOS();
+      document.getElementById('at'+id).innerText=by>240?tr('over'):'🏆 Win!';
+      document.getElementById('afsc'+id).innerText=`${tr('score')}: ${sc} (+${earn} IG-Coins)`;
+      ov.style.display='flex';return;
+    }
+    ctx.fillStyle='#0a0f1d';ctx.fillRect(0,0,240,240);
+    bricks.forEach(b=>{if(b.ok){ctx.fillStyle=b.c;ctx.fillRect(b.x,b.y,b.w,b.h)}});
+    ctx.fillStyle='#38bdf8';ctx.fillRect(px,222,50,7);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,5,0,6.28);ctx.fill();
+  },16);
 }
 
 window.addEventListener('keydown',e=>{
